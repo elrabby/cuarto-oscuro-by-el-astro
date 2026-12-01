@@ -8267,10 +8267,9 @@ window.THREE = THREE; /* zca-fix-expose-three */
   function makeIntro() {
     var d = document.createElement('div');
     d.id = 'zca-intro45';
-    var img = document.createElement('img');
-    img.alt = 'Astrostar';
-    img.src = 'astrostar.png';
-    img.onerror = closeIntro;
+    var img = document.createElement('div');
+    img.setAttribute('aria-label', 'Astrostar');
+    img.innerHTML = '<svg viewBox="0 0 1000 1000" width="96" height="96" aria-hidden="true" style="display:block;filter:drop-shadow(0 0 14px rgba(255,255,255,.35));"><path fill="#ffffff" d="M 489 102 L 569 366 Q 580 398 612 383 L 798 299 L 693 463 Q 676 490 701 511 L 832 622 L 664 624 Q 632 625 628 657 L 612 872 L 516 704 Q 499 676 472 694 L 160 871 L 368 588 Q 388 560 356 544 L 25 352 L 424 401 Q 458 405 463 371 Z"/></svg>';
     d.appendChild(img);
     var sub = document.createElement('div');
     sub.className = 'zi49-sub';
@@ -18645,6 +18644,98 @@ html body #zc33-bub .zca-cookie-btn-mini:hover { transform: rotate(-2deg) scale(
   };
   window.addEventListener('pointerup', endTouch, { capture: true, passive: true });
   window.addEventListener('pointercancel', endTouch, { capture: true, passive: true });
+})();
+</script>
+<script id="zca-fast-intro45-release">
+(() => {
+  const releaseIntroAndBlackScreens = () => {
+    try {
+      const intro = document.getElementById('zca-intro45');
+      if (intro) {
+        intro.classList.add('out');
+        intro.style.opacity = '0';
+        intro.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (intro && intro.parentNode) intro.style.display = 'none';
+        }, 200);
+      }
+
+      document.querySelectorAll('div, section, aside').forEach((el) => {
+        if (el.id === 'canvas-container' || el.closest('#canvas-container')) return;
+        const rect = el.getBoundingClientRect();
+        const fullScreen = rect.width >= window.innerWidth * 0.92 && rect.height >= window.innerHeight * 0.92;
+        if (!fullScreen) return;
+        const cs = getComputedStyle(el);
+        const bg = cs.backgroundColor;
+        const op = parseFloat(cs.opacity || '1');
+        const isDarkCover = (bg === 'rgb(0, 0, 0)' || bg === 'rgba(0, 0, 0, 1)') && op > 0.75;
+        if (isDarkCover) {
+          if (el.dataset.zcaCoverSeen === '1') {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            setTimeout(() => { if (el && el.parentNode) el.style.display = 'none'; }, 180);
+          } else {
+            el.dataset.zcaCoverSeen = '1';
+          }
+        }
+      });
+    } catch (_) {}
+  };
+
+  setTimeout(releaseIntroAndBlackScreens, 650);
+  setTimeout(releaseIntroAndBlackScreens, 1500);
+  window.addEventListener('load', () => setTimeout(releaseIntroAndBlackScreens, 450), { once: true });
+})();
+</script>
+<style id="zca-room-textured-backdrop">
+@keyframes zcaRoomScanDrift {
+  0% { background-position: 0 0, 0 0, 50% 50%; }
+  100% { background-position: 0 24px, 48px -36px, 50% 50%; }
+}
+#zca-room-backdrop-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #090b0f;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 62% 38%,
+      rgba(94, 234, 212, 0.06),
+      rgba(255, 42, 133, 0.03) 38%,
+      rgba(9, 11, 15, 0.92) 78%
+    );
+  animation: zcaRoomScanDrift 9s linear infinite;
+  transition: opacity 0.45s ease;
+}
+</style>
+<script id="zca-room-textured-backdrop">
+(() => {
+  const mountBackdrop = () => {
+    if (document.getElementById('zca-room-backdrop-layer')) return;
+    const layer = document.createElement('div');
+    layer.id = 'zca-room-backdrop-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    const host = document.getElementById('canvas-container');
+    if (host && host.parentNode) {
+      host.parentNode.insertBefore(layer, host);
+    } else {
+      document.body.prepend(layer);
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountBackdrop, { once: true });
+  } else {
+    mountBackdrop();
+  }
 })();
 </script>
 </body>
