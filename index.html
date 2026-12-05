@@ -1,15 +1,79 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script id="zca-preserve-gl-v21">
+<script id="gluz-core-patch-v2">
 (function () {
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 820;
+  window.__GLUZ_IS_MOBILE = isMobile;
+  window.__ZCA_FORCE_PRESERVE_BUFFER = false;
+
+  // Helper de reemplazo visible ZCA -> G-luz (respeta mayúsculas/minúsculas y no rompe rutas internas)
+  window.__gluzBrandText = function (str) {
+    if (typeof str !== 'string') return str;
+    if (str.indexOf('http://') === 0 || str.indexOf('https://') === 0 || str.indexOf('data:') === 0) return str;
+    return str
+      .replace(/\bZCA\b/g, 'G-LUZ')
+      .replace(/\bZca\b/g, 'G-luz')
+      .replace(/\bzca\b/g, 'G-luz')
+      .replace(/ZCA(?=[_\-\s/•.])/g, 'G-LUZ')
+      .replace(/zca(?=[_\-\s/•.])/g, 'G-luz');
+  };
+
+  // Interceptar texto dibujado dentro de la textura 2D de la TV (ej. "ZCA // ARCHIVE" -> "G-LUZ // ARCHIVE")
+  if (window.CanvasRenderingContext2D) {
+    var origFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      var clean = window.__gluzBrandText(String(text));
+      return maxWidth !== undefined
+        ? origFillText.call(this, clean, x, y, maxWidth)
+        : origFillText.call(this, clean, x, y);
+    };
+    var origStrokeText = CanvasRenderingContext2D.prototype.strokeText;
+    CanvasRenderingContext2D.prototype.strokeText = function (text, x, y, maxWidth) {
+      var clean = window.__gluzBrandText(String(text));
+      return maxWidth !== undefined
+        ? origStrokeText.call(this, clean, x, y, maxWidth)
+        : origStrokeText.call(this, clean, x, y);
+    };
+  }
+
+  // Interceptar nombres de archivo en descargas (<a download="...">)
+  var origSetAttr = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (name, value) {
+    if (name && name.toLowerCase() === 'download' && typeof value === 'string') {
+      value = window.__gluzBrandText(value);
+    }
+    return origSetAttr.call(this, name, value);
+  };
+  var origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.download) {
+      this.download = window.__gluzBrandText(this.download);
+    }
+    return origAnchorClick.call(this);
+  };
+
+  // Contexto WebGL ligero sin congelar requestAnimationFrame al abrir menús
   var origGetContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, attrs) {
     if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
-      attrs = Object.assign({}, attrs || {}, { preserveDrawingBuffer: true });
+      attrs = Object.assign({}, attrs || {}, {
+        preserveDrawingBuffer: !!window.__ZCA_FORCE_PRESERVE_BUFFER,
+        powerPreference: isMobile ? 'default' : 'high-performance',
+        stencil: false
+      });
     }
     return origGetContext.call(this, type, attrs);
   };
+
+  var rawDpr = window.devicePixelRatio || 1;
+  var cappedDpr = isMobile ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
+  try {
+    Object.defineProperty(window, 'devicePixelRatio', {
+      get: function () { return cappedDpr; },
+      configurable: true
+    });
+  } catch (e) {}
 })();
 </script>
 <meta charset="UTF-8" />
@@ -2204,6 +2268,307 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
 #zca-np2.zrc-compact .zrc-compact-row { display: flex !important; align-items: center; gap: 10px; }
 #zca-np2 .zrc-compact-row { display: none; }
 </style>
+<style id="gluz-lowpoly-ui-v2">
+  html, body, #canvas-container {
+    overscroll-behavior: none;
+  }
+  #canvas-container canvas {
+    touch-action: none;
+  }
+
+  /* Estética Low-Poly facetada reutilizable */
+  .gluz-lp-card {
+    background: linear-gradient(145deg, rgba(11, 14, 24, 0.94), rgba(20, 25, 42, 0.92));
+    border: 1px solid rgba(0, 245, 212, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 0 18px rgba(255, 42, 133, 0.14);
+    clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .gluz-lp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #070910;
+    background: linear-gradient(135deg, #00f5d4 0%, #38bdf8 55%, #ff2a85 100%);
+    clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+    border: none;
+    cursor: pointer;
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .gluz-lp-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.1);
+  }
+  .gluz-lp-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    background: rgba(15, 20, 34, 0.88);
+    border: 1px solid rgba(255, 42, 133, 0.55);
+    clip-path: polygon(7px 0%, 100% 0%, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0% 100%, 0% 7px);
+    cursor: pointer;
+  }
+  .gluz-lp-btn-ghost:hover {
+    border-color: #00f5d4;
+    color: #00f5d4;
+  }
+
+  /* Botón VIDEO interactivo garantizado */
+  #btn-tv-video {
+    position: relative;
+    z-index: 45;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+  #btn-tv-video.is-playing {
+    background: linear-gradient(135deg, #ff2a85, #ff6b35) !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.75) !important;
+  }
+
+  /* Contenedor de Video Vimeo proyectado en TV o modo CRT flotante */
+  #gluz-tv-video-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    pointer-events: none;
+    display: none;
+  }
+  #gluz-tv-video-stage.is-open {
+    display: block;
+  }
+  #gluz-tv-video-frame {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    width: min(86vw, 560px);
+    aspect-ratio: 4 / 3;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    background: #04060b;
+    border: 2px solid #00f5d4;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.9),
+      0 0 28px rgba(0, 245, 212, 0.35),
+      inset 0 0 26px rgba(0, 0, 0, 0.85);
+    transition: box-shadow 0.2s ease;
+  }
+  #gluz-tv-video-frame.is-projected {
+    left: 0;
+    top: 0;
+    width: 640px;
+    height: 480px;
+    aspect-ratio: auto;
+    transform-origin: 0 0;
+    border-radius: 20px;
+    border-color: rgba(0, 245, 212, 0.65);
+  }
+  #gluz-tv-video-frame.is-cinema {
+    left: 50% !important;
+    top: 50% !important;
+    width: min(94vw, 960px) !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    transform: translate(-50%, -50%) !important;
+    border-radius: 14px;
+    border: 2px solid #ff2a85;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.96), 0 0 36px rgba(255, 42, 133, 0.4);
+    z-index: 60;
+  }
+  #gluz-tv-video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+  }
+  #gluz-tv-video-bar {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .gluz-vid-badge {
+    background: rgba(7, 10, 18, 0.86);
+    color: #ffe600;
+    border: 1px solid rgba(255, 230, 0, 0.5);
+    padding: 3px 9px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+  }
+  .gluz-vid-actions {
+    display: flex;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .gluz-vid-chip {
+    background: rgba(7, 10, 18, 0.88);
+    color: #00f5d4;
+    border: 1px solid rgba(0, 245, 212, 0.65);
+    padding: 4px 9px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+  }
+  .gluz-vid-chip:hover {
+    background: #00f5d4;
+    color: #05070c;
+  }
+
+  /* Modal integrado de Compartir Low-Poly */
+  #gluz-share-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 6, 12, 0.78);
+    backdrop-filter: blur(6px);
+  }
+  #gluz-share-modal.is-open {
+    display: flex;
+  }
+
+  /* Toast Low-Poly */
+  #gluz-toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-140%);
+    z-index: 95;
+    padding: 8px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: #00f5d4;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #gluz-toast.is-visible {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Animación de recordatorio de gráficos PS1 + Saturación */
+  @keyframes gluzGradientPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.85), 0 0 18px rgba(0, 245, 212, 0.9);
+      transform: scale(1.12);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(255, 42, 133, 0), 0 0 26px rgba(255, 230, 0, 0.95);
+      transform: scale(1.22);
+    }
+  }
+  .gluz-gfx-highlight {
+    animation: gluzGradientPulse 0.9s infinite ease-in-out !important;
+    outline: 2px solid #ffe600 !important;
+    z-index: 75 !important;
+  }
+  body.gluz-ps1-demo-active #canvas-container canvas {
+    image-rendering: pixelated;
+    filter: saturate(1.75) contrast(1.16) brightness(1.04);
+  }
+  #gluz-gfx-nudge {
+    position: fixed;
+    top: 126px;
+    right: 12px;
+    z-index: 76;
+    max-width: 245px;
+    padding: 10px 12px;
+    display: none;
+    pointer-events: auto;
+  }
+  #gluz-gfx-nudge.is-open {
+    display: block;
+  }
+
+  /* Reubicación y rediseño del Slider de Ventana en Móvil (sin encimar subtítulos ni al gato) */
+  @media (max-width: 768px) {
+    .gluz-window-slider-dock {
+      position: fixed !important;
+      left: 10px !important;
+      bottom: calc(166px + env(safe-area-inset-bottom)) !important;
+      right: auto !important;
+      top: auto !important;
+      z-index: 36 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 6px 10px !important;
+      background: linear-gradient(135deg, rgba(9, 13, 22, 0.88), rgba(20, 26, 44, 0.86)) !important;
+      border: 1px solid rgba(0, 245, 212, 0.5) !important;
+      clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65) !important;
+    }
+    .gluz-window-slider-dock input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 74px !important;
+      height: 5px !important;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff2a85, #00f5d4) !important;
+      outline: none;
+      margin: 0 !important;
+    }
+    .gluz-window-slider-dock input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      background: #ffe600;
+      border: 2px solid #070910;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      cursor: pointer;
+    }
+    .gluz-win-val {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #00f5d4;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* Subtítulo inferior limpio sin colisiones */
+    #gta-subtitle {
+      font-size: 11px !important;
+      line-height: 1.25 !important;
+      max-width: calc(100vw - 155px) !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div id="zca-intro" title="Toca para entrar">
@@ -2236,8 +2601,73 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
 </aside>
 <div id="canvas-container"></div>
   <div class="viewport-scanlines"></div>
+<div id="gluz-tv-video-stage" aria-hidden="true">
+  <div id="gluz-tv-video-frame">
+    <div id="gluz-tv-video-bar">
+      <span class="gluz-vid-badge">CH 00 // G-LUZ SESIÓN</span>
+      <div class="gluz-vid-actions">
+        <button type="button" id="btn-tv-share-vid" class="gluz-vid-chip" title="Compartir Cuarto Oscuro">COMPARTIR</button>
+        <button type="button" id="btn-tv-cinema-toggle" class="gluz-vid-chip" title="Expandir / Ajustar TV">CINE</button>
+        <button type="button" id="btn-tv-video-exit" class="gluz-vid-chip" title="Volver a fotos">FOTOS</button>
+      </div>
+    </div>
+    <iframe
+      id="gluz-vimeo-iframe"
+      title="G-luz — Cuarto Oscuro by El Astro"
+      allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+  </div>
+</div>
 
-  <div class="fixed top-3 left-3 sm:top-5 sm:left-5 z-20 flex flex-col gap-1.5">
+<div id="gluz-gfx-nudge" class="gluz-lp-card" role="status">
+  <div style="font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;color:#ffe600;text-transform:uppercase;">
+    MODO PS1 + SATURACIÓN ACTIVA
+  </div>
+  <p style="margin:4px 0 0;font-family:'Share Tech Mono',monospace;font-size:10.5px;line-height:1.35;color:#e2e8f0;">
+    Toca el <span style="color:#00f5d4;font-weight:bold;">ícono gradiente</span> arriba para alternar entre gráficos <span style="color:#ff2a85;">PS1 / VC / HD</span> y saturación cuando quieras.
+  </p>
+</div>
+
+<div id="gluz-share-modal" role="dialog" aria-modal="true" aria-label="Compartir Cuarto Oscuro G-luz">
+  <div class="gluz-lp-card" style="width:min(92vw,420px);padding:20px;color:#f8fafc;position:relative;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <span style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.12em;color:#00f5d4;border:1px solid rgba(0,245,212,.45);padding:2px 8px;">
+        LOW-POLY EXPERIENCE // EL ASTRO
+      </span>
+      <button type="button" id="btn-close-share-modal" class="gluz-vid-chip" style="color:#ff2a85;border-color:#ff2a85;">✕</button>
+    </div>
+
+    <!-- Arte geométrico Low-Poly decorativo -->
+    <div style="margin:8px 0 12px;padding:12px;background:linear-gradient(120deg,rgba(255,42,133,.18),rgba(0,245,212,.14));clip-path:polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px);border-left:3px solid #ff2a85;">
+      <h3 style="margin:0;font-family:'Oswald',sans-serif;font-size:22px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:#ffffff;">
+        CUARTO OSCURO — <span style="color:#00f5d4;">G-LUZ</span>
+      </h3>
+      <p style="margin:6px 0 0;font-family:'Share Tech Mono',monospace;font-size:11.5px;line-height:1.4;color:#cbd5e1;">
+        Explora el cuarto 3D interactivo, sintoniza la TV CRT, cambia a gráficos PS1 y descarga el archivo completo de G-luz.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+      <button type="button" id="btn-share-native" class="gluz-lp-btn">
+        <span>↗ COMPARTIR SITIO</span>
+      </button>
+      <button type="button" id="btn-share-copy" class="gluz-lp-btn-ghost">
+        <span>⧉ COPIAR ENLACE</span>
+      </button>
+      <a id="link-share-wa" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;text-align:center;">
+        <span>WHATSAPP</span>
+      </a>
+      <a href="https://github.com/elrabby/cuarto-oscuro-by-el-astro" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;text-align:center;">
+        <span>GITHUB // PROYECTO</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="gluz-toast" class="gluz-lp-card"></div>
+<div class="fixed top-3 left-3 sm:top-5 sm:left-5 z-20 flex flex-col gap-1.5">
     <div id="zca-title-block" class="inline-flex flex-col items-start">
       <button id="btn-open-pause"
               type="button"
@@ -2262,6 +2692,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       <button id="btn-next" class="gta-ghost-pill" title="Siguiente Foto [▶]"><span aria-hidden="true">▶</span></button>
       <button id="btn-zoom" class="gta-ghost-pill" title="Acercar Pantalla [ENTER]"><span class="inline-flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>ZOOM</span></span></button>
       <button id="btn-save" class="gta-ghost-pill !text-[#f9ca24]" title="Descargar Foto en Alta Calidad [S]"><span class="inline-flex items-center gap-1 text-[#ffd166]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg><span>RAW</span></span></button>
+      <button id="btn-tv-video" type="button" class="gta-ghost-pill !text-[#00f5d4]" title="Reproducir Video en TV [V]"><span class="inline-flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg><span>VIDEO</span></span></button>
         <div id="zca-rain-hud" class="gta-ghost-pill inline-flex items-center gap-1.5 !px-2.5 !py-1" title="Deslizar ventana / lluvia">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="1.5"/>
@@ -18738,8 +19169,593 @@ html body #zc33-bub .zca-cookie-btn-mini:hover { transform: rotate(-2deg) scale(
   }
 })();
 </script>
+<script type="module" id="gluz-runtime-v2">
+import * as THREE from 'three';
+
+(function () {
+  const VIMEO_ID = '1252980960';
+  const VIMEO_URL =
+    'https://player.vimeo.com/video/' + VIMEO_ID +
+    '?autoplay=1&loop=1&autopause=0&title=0&byline=0&portrait=0&badge=0&dnt=1';
+  const SITE_LIVE_URL = 'https://elrabby.github.io/cuarto-oscuro-by-el-astro/';
+  const SITE_REPO_URL = 'https://github.com/elrabby/cuarto-oscuro-by-el-astro';
+
+  // --- 1. Toast Low-Poly ---
+  const toastEl = document.getElementById('gluz-toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+  }
+
+  // --- 2. Reemplazo en vivo ZCA -> G-luz en todo el DOM (menús, HUD, subtítulos, etiquetas) ---
+  function sanitizeNodeText(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement && (node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE')) continue;
+      if (/zca/i.test(node.nodeValue)) {
+        node.nodeValue = window.__gluzBrandText(node.nodeValue);
+      }
+    }
+  }
+  sanitizeNodeText(document.body);
+  new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'characterData' && /zca/i.test(m.target.nodeValue)) {
+        m.target.nodeValue = window.__gluzBrandText(m.target.nodeValue);
+      } else if (m.type === 'childList') {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === Node.TEXT_NODE && /zca/i.test(n.nodeValue)) {
+            n.nodeValue = window.__gluzBrandText(n.nodeValue);
+          } else if (n.nodeType === Node.ELEMENT_NODE) {
+            sanitizeNodeText(n);
+          }
+        });
+      }
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+
+  // --- 3. Video Vimeo Interactivo en la TV (Proyección 3D + fallback CRT garantizado) ---
+  let activeScene = null;
+  let activeCamera = null;
+  let activeRenderer = null;
+  let tvScreenMesh = null;
+  let isVideoMode = false;
+  let isCinemaExpanded = false;
+  let staticShadowsBaked = false;
+  let prevCounter = 'FOTO 01';
+  let prevCh = 'CH 01';
+  let prevMeta = '';
+
+  const stageEl = document.getElementById('gluz-tv-video-stage');
+  const frameEl = document.getElementById('gluz-tv-video-frame');
+  const iframeEl = document.getElementById('gluz-vimeo-iframe');
+  const btnVideo = document.getElementById('btn-tv-video');
+  const btnCinema = document.getElementById('btn-tv-cinema-toggle');
+  const btnExitVideo = document.getElementById('btn-tv-video-exit');
+
+  function findTvMesh(scene) {
+    if (!scene) return null;
+    let best = null;
+    let bestScore = 0;
+    scene.traverse((obj) => {
+      if (!obj || !obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (!m || !m.map) continue;
+        let score = 0;
+        if (m.map.isCanvasTexture) score += 60;
+        const label = ((obj.name || '') + ' ' + (m.name || '')).toLowerCase();
+        if (label.includes('screen') || label.includes('tv') || label.includes('crt') || label.includes('glass')) {
+          score += 50;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = obj;
+        }
+      }
+    });
+    if (best) tvScreenMesh = best;
+    return tvScreenMesh;
+  }
+
+  function computeMatrix3d(w, h, p0, p1, p2, p3) {
+    const dx1 = p1.x - p3.x, dx2 = p2.x - p3.x, dx3 = p0.x - p1.x + p3.x - p2.x;
+    const dy1 = p1.y - p3.y, dy2 = p2.y - p3.y, dy3 = p0.y - p1.y + p3.y - p2.y;
+    const det = dx1 * dy2 - dx2 * dy1;
+    if (Math.abs(det) < 1e-4) return null;
+    const g = (dx3 * dy2 - dx2 * dy3) / det;
+    const hCoef = (dx1 * dy3 - dx3 * dy1) / det;
+    const a = (p1.x - p0.x + g * p1.x) / w;
+    const b = (p2.x - p0.x + hCoef * p2.x) / h;
+    const c = p0.x;
+    const d = (p1.y - p0.y + g * p1.y) / w;
+    const e = (p2.y - p0.y + hCoef * p2.y) / h;
+    const f = p0.y;
+    return `matrix3d(${a.toFixed(6)},${d.toFixed(6)},0,${(g / w).toFixed(8)},${b.toFixed(6)},${e.toFixed(6)},0,${(hCoef / h).toFixed(8)},0,0,1,0,${c.toFixed(2)},${f.toFixed(2)},0,1)`;
+  }
+
+  const _vTL = new THREE.Vector3(), _vTR = new THREE.Vector3(), _vBL = new THREE.Vector3(), _vBR = new THREE.Vector3();
+
+  function syncVideoProjection() {
+    if (!isVideoMode || isCinemaExpanded || !frameEl) return;
+    if (!activeCamera || !activeRenderer) {
+      frameEl.classList.remove('is-projected');
+      return;
+    }
+    if (!tvScreenMesh && activeScene) findTvMesh(activeScene);
+    if (!tvScreenMesh) {
+      frameEl.classList.remove('is-projected');
+      return;
+    }
+
+    if (!tvScreenMesh.geometry.boundingBox) tvScreenMesh.geometry.computeBoundingBox();
+    const bb = tvScreenMesh.geometry.boundingBox;
+    if (!bb) return;
+
+    const sx = bb.max.x - bb.min.x;
+    const sy = bb.max.y - bb.min.y;
+    const sz = bb.max.z - bb.min.z;
+    const padX = sx * 0.02, padY = sy * 0.025;
+
+    if (sz <= sx && sz <= sy) {
+      const zF = bb.max.z + 0.002;
+      _vTL.set(bb.min.x + padX, bb.max.y - padY, zF);
+      _vTR.set(bb.max.x - padX, bb.max.y - padY, zF);
+      _vBL.set(bb.min.x + padX, bb.min.y + padY, zF);
+      _vBR.set(bb.max.x - padX, bb.min.y + padY, zF);
+    } else {
+      const xF = bb.max.x + 0.002;
+      _vTL.set(xF, bb.max.y - padY, bb.max.z - sz * 0.02);
+      _vTR.set(xF, bb.max.y - padY, bb.min.z + sz * 0.02);
+      _vBL.set(xF, bb.min.y + padY, bb.max.z - sz * 0.02);
+      _vBR.set(xF, bb.min.y + padY, bb.min.z + sz * 0.02);
+    }
+
+    tvScreenMesh.updateWorldMatrix(true, false);
+    _vTL.applyMatrix4(tvScreenMesh.matrixWorld).project(activeCamera);
+    _vTR.applyMatrix4(tvScreenMesh.matrixWorld).project(activeCamera);
+    _vBL.applyMatrix4(tvScreenMesh.matrixWorld).project(activeCamera);
+    _vBR.applyMatrix4(tvScreenMesh.matrixWorld).project(activeCamera);
+
+    if (_vTL.z > 1 || _vTR.z > 1 || _vBL.z > 1 || _vBR.z > 1) {
+      frameEl.classList.remove('is-projected');
+      return;
+    }
+
+    const rect = activeRenderer.domElement.getBoundingClientRect();
+    const toPx = (v) => ({
+      x: (v.x * 0.5 + 0.5) * rect.width + rect.left,
+      y: (-v.y * 0.5 + 0.5) * rect.height + rect.top
+    });
+    const p0 = toPx(_vTL), p1 = toPx(_vTR), p2 = toPx(_vBL), p3 = toPx(_vBR);
+    const area = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+
+    // Si en móvil la pantalla proyectada es muy chica (<180px ancho) o está de espaldas, usar visor CRT centrado legible
+    const screenW = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    if (area <= 180 || (window.__GLUZ_IS_MOBILE && screenW < 210)) {
+      frameEl.classList.remove('is-projected');
+      frameEl.style.transform = '';
+      return;
+    }
+
+    const mat3d = computeMatrix3d(640, 480, p0, p1, p2, p3);
+    if (mat3d) {
+      frameEl.classList.add('is-projected');
+      frameEl.style.transform = mat3d;
+    }
+  }
+
+  const origRender = THREE.WebGLRenderer.prototype.render;
+  THREE.WebGLRenderer.prototype.render = function (scene, camera) {
+    activeRenderer = this;
+    activeScene = scene;
+    activeCamera = camera;
+
+    if (!staticShadowsBaked && this.shadowMap && this.shadowMap.enabled) {
+      this.shadowMap.autoUpdate = false;
+      this.shadowMap.needsUpdate = true;
+      staticShadowsBaked = true;
+    }
+
+    origRender.call(this, scene, camera);
+    if (isVideoMode) syncVideoProjection();
+  };
+
+  function openVideoPlayer() {
+    isVideoMode = true;
+    isCinemaExpanded = false;
+
+    const counterEl = document.getElementById('hud-counter');
+    const chEl = document.getElementById('hud-channel-short');
+    const metaEl = document.getElementById('hud-file-meta');
+    const subEl = document.getElementById('gta-subtitle');
+
+    if (counterEl && counterEl.textContent !== 'VIDEO 00') {
+      prevCounter = counterEl.textContent;
+      counterEl.textContent = 'VIDEO 00';
+    }
+    if (chEl && chEl.textContent !== 'CH 00') {
+      prevCh = chEl.textContent;
+      chEl.textContent = 'CH 00';
+    }
+    if (metaEl) {
+      prevMeta = metaEl.textContent;
+      metaEl.textContent = 'G-LUZ • VIMEO HD';
+    }
+    if (subEl) {
+      subEl.innerHTML = 'Sintonizando <span class="text-[#ff2a85]">CH 00 — G-LUZ SESIÓN</span> • Toca <span class="text-[#00f5d4]">FOTOS</span> para volver.';
+    }
+
+    document.querySelectorAll('audio, video').forEach((el) => {
+      try { if (!el.paused) el.pause(); } catch (e) {}
+    });
+
+    if (iframeEl && iframeEl.src !== VIMEO_URL) {
+      iframeEl.src = VIMEO_URL;
+    }
+    if (stageEl) {
+      stageEl.classList.add('is-open');
+      stageEl.setAttribute('aria-hidden', 'false');
+    }
+    if (frameEl) {
+      frameEl.classList.remove('is-cinema', 'is-projected');
+      frameEl.style.transform = '';
+    }
+    if (btnVideo) btnVideo.classList.add('is-playing');
+    if (btnCinema) btnCinema.textContent = 'CINE';
+
+    const tvBlip = document.getElementById('radar-blip-tv');
+    if (tvBlip) tvBlip.click();
+  }
+
+  function closeVideoPlayer() {
+    if (!isVideoMode) return;
+    isVideoMode = false;
+    isCinemaExpanded = false;
+
+    if (stageEl) {
+      stageEl.classList.remove('is-open');
+      stageEl.setAttribute('aria-hidden', 'true');
+    }
+    if (frameEl) {
+      frameEl.classList.remove('is-cinema', 'is-projected');
+      frameEl.style.transform = '';
+    }
+    if (iframeEl) iframeEl.src = 'about:blank';
+    if (btnVideo) btnVideo.classList.remove('is-playing');
+
+    const counterEl = document.getElementById('hud-counter');
+    const chEl = document.getElementById('hud-channel-short');
+    const metaEl = document.getElementById('hud-file-meta');
+    if (counterEl && prevCounter) counterEl.textContent = prevCounter;
+    if (chEl && prevCh) chEl.textContent = prevCh;
+    if (metaEl && prevMeta) metaEl.textContent = prevMeta;
+  }
+
+  // Vincular botón VIDEO con soporte inmediato táctil y clic
+  if (btnVideo) {
+    const toggleVid = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isVideoMode) closeVideoPlayer();
+      else openVideoPlayer();
+    };
+    btnVideo.addEventListener('click', toggleVid);
+  }
+  if (btnExitVideo) {
+    btnExitVideo.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeVideoPlayer();
+    });
+  }
+  if (btnCinema) {
+    btnCinema.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isCinemaExpanded = !isCinemaExpanded;
+      if (frameEl) {
+        frameEl.classList.toggle('is-cinema', isCinemaExpanded);
+        if (isCinemaExpanded) frameEl.style.transform = '';
+      }
+      btnCinema.textContent = isCinemaExpanded ? 'EN TV' : 'CINE';
+    });
+  }
+
+  // --- 4. Sistema Integrado de Compartir Low-Poly ---
+  const shareModal = document.getElementById('gluz-share-modal');
+  const shareCopyBtn = document.getElementById('btn-share-copy');
+  const shareNativeBtn = document.getElementById('btn-share-native');
+  const shareCloseBtn = document.getElementById('btn-close-share-modal');
+  const shareWaLink = document.getElementById('link-share-wa');
+  const btnTvShareVid = document.getElementById('btn-tv-share-vid');
+
+  const SHARE_TEXT = 'Entra al Cuarto Oscuro 3D de G-luz by El Astro — mueve la cámara, cambia gráficos a PS1 y descarga la sesión:';
+  if (shareWaLink) {
+    shareWaLink.href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT + ' ' + SITE_LIVE_URL);
+  }
+
+  function openShareModal() {
+    if (shareModal) shareModal.classList.add('is-open');
+  }
+  function closeShareModal() {
+    if (shareModal) shareModal.classList.remove('is-open');
+  }
+
+  async function triggerNativeOrCopyShare() {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Cuarto Oscuro — G-luz by El Astro',
+          text: SHARE_TEXT,
+          url: SITE_LIVE_URL
+        });
+        showToast('¡GRACIAS POR COMPARTIR G-LUZ // CUARTO OSCURO!');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(SITE_LIVE_URL);
+      showToast('ENLACE COPIADO: ' + SITE_LIVE_URL);
+    } catch (e) {
+      showToast('SITIO: ' + SITE_LIVE_URL);
+    }
+  }
+
+  if (shareNativeBtn) shareNativeBtn.addEventListener('click', triggerNativeOrCopyShare);
+  if (shareCopyBtn) {
+    shareCopyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(SITE_LIVE_URL);
+        showToast('ENLACE COPIADO AL PORTAPAPELES');
+      } catch (e) {
+        showToast(SITE_LIVE_URL);
+      }
+    });
+  }
+  if (shareCloseBtn) shareCloseBtn.addEventListener('click', closeShareModal);
+  if (shareModal) {
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) closeShareModal();
+    });
+  }
+  if (btnTvShareVid) btnTvShareVid.addEventListener('click', openShareModal);
+
+  // Invitar a compartir después de descargar una foto RAW
+  const btnSave = document.getElementById('btn-save');
+  if (btnSave) {
+    btnSave.addEventListener('click', () => {
+      setTimeout(() => {
+        showToast('ARCHIVO G-LUZ GUARDADO • COMPARTE EL CUARTO OSCURO ↗');
+      }, 650);
+    });
+  }
+
+  // Inyectar bloque Low-Poly de invitación + tarjeta CH 00 VIDEO dentro del Menú de Pausa / Índice
+  function enhancePauseMenu() {
+    const pauseMenu = document.getElementById('rockstar-pause-menu');
+    if (pauseMenu && !document.getElementById('gluz-menu-share-banner')) {
+      const banner = document.createElement('div');
+      banner.id = 'gluz-menu-share-banner';
+      banner.className = 'gluz-lp-card';
+      banner.style.cssText = 'margin:10px auto 12px;padding:12px 14px;max-width:720px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;';
+      banner.innerHTML =
+        '<div style="flex:1;min-width:210px;">' +
+          '<div style="font-family:\'Oswald\',sans-serif;font-size:14px;letter-spacing:.06em;color:#00f5d4;text-transform:uppercase;">' +
+            'CUARTO OSCURO // G-LUZ BY EL ASTRO' +
+          '</div>' +
+          '<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:#cbd5e1;margin-top:2px;">' +
+            '¿Te latió el recorrido 3D? Compártelo o explora el código abierto del cuarto.' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          '<button type="button" id="btn-menu-share-gluz" class="gluz-lp-btn">↗ COMPARTIR EXPERIENCIA</button>' +
+          '<a href="' + SITE_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;">VER EN GITHUB</a>' +
+        '</div>';
+
+      const grid = document.getElementById('pause-contact-grid');
+      if (grid && grid.parentElement) {
+        grid.parentElement.insertBefore(banner, grid);
+      } else {
+        pauseMenu.appendChild(banner);
+      }
+      const btnMenuShare = document.getElementById('btn-menu-share-gluz');
+      if (btnMenuShare) btnMenuShare.addEventListener('click', openShareModal);
+    }
+
+    const grid = document.getElementById('pause-contact-grid');
+    if (grid && !document.getElementById('gluz-index-video-card')) {
+      const card = document.createElement('div');
+      card.id = 'gluz-index-video-card';
+      card.className = 'flex flex-col justify-between cursor-pointer';
+      card.innerHTML =
+        '<div class="relative w-full aspect-[4/5] bg-black flex flex-col items-center justify-center p-2 text-center">' +
+          '<span class="absolute top-1.5 left-1.5">CH 00</span>' +
+          '<span class="absolute bottom-1.5 right-1.5">VIMEO HD</span>' +
+          '<div style="width:42px;height:42px;border-radius:999px;border:2px solid #00f5d4;display:flex;align-items:center;justify-content:center;color:#00f5d4;font-size:18px;">▶</div>' +
+          '<div style="margin-top:8px;color:#00f5d4;font-family:\'Share Tech Mono\',monospace;font-size:11px;letter-spacing:.1em;">VIDEO G-LUZ</div>' +
+        '</div>' +
+        '<button type="button" class="zca-raw">VER EN TV</button>';
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const resumeBtn = document.getElementById('btn-resume-game');
+        if (resumeBtn) resumeBtn.click();
+        openVideoPlayer();
+      });
+      grid.prepend(card);
+    }
+  }
+  enhancePauseMenu();
+  const pauseGrid = document.getElementById('pause-contact-grid');
+  if (pauseGrid) {
+    new MutationObserver(enhancePauseMenu).observe(pauseGrid, { childList: true });
+  }
+
+  // --- 5. Reubicación y mejora visual del Slider de Ventana en Móvil ---
+  function relocateMobileWindowSlider() {
+    const ranges = Array.from(document.querySelectorAll('input[type="range"]'));
+    for (const r of ranges) {
+      const container = r.closest('div');
+      if (!container || container.closest('#rockstar-pause-menu') || container.closest('#gta-social-modal')) continue;
+      // Identificar el slider de luz de ventana en la esquina inferior
+      const rect = container.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.55 || container.querySelector('svg')) {
+        container.classList.add('gluz-window-slider-dock');
+        if (!container.querySelector('.gluz-win-val')) {
+          const valBadge = document.createElement('span');
+          valBadge.className = 'gluz-win-val';
+          const updatePct = () => {
+            const min = parseFloat(r.min || '0');
+            const max = parseFloat(r.max || '100');
+            const val = parseFloat(r.value || '50');
+            const pct = Math.round(((val - min) / Math.max(1, max - min)) * 100);
+            valBadge.textContent = pct + '%';
+          };
+          updatePct();
+          r.addEventListener('input', updatePct);
+          r.addEventListener('change', updatePct);
+          container.appendChild(valBadge);
+        }
+        break;
+      }
+    }
+  }
+  setTimeout(relocateMobileWindowSlider, 350);
+  window.addEventListener('resize', relocateMobileWindowSlider);
+
+  // --- 6. Animación de recordatorio tras inactividad: PS1 + Saturación ON apuntando al ícono gradiente ---
+  function findGradientGfxButton() {
+    const topRightBtns = Array.from(document.querySelectorAll('aside button, header button, .fixed.top-3.right-3 button'));
+    for (const b of topRightBtns) {
+      const info = ((b.id || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.className || '')).toLowerCase();
+      if (info.includes('gfx') || info.includes('graphic') || info.includes('preset') || info.includes('ps1') || info.includes('shader') || info.includes('filter') || info.includes('grad')) {
+        return b;
+      }
+    }
+    // El 3er botón circular de la fila superior derecha (después de música y chat)
+    if (topRightBtns.length >= 3) return topRightBtns[topRightBtns.length - 1];
+    return null;
+  }
+
+  function findSaturationControl() {
+    const allInputs = Array.from(document.querySelectorAll('input[type="checkbox"], button'));
+    for (const el of allInputs) {
+      const txt = ((el.id || '') + ' ' + (el.title || '') + ' ' + (el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '')).toLowerCase();
+      if (txt.includes('satur')) return el;
+    }
+    return null;
+  }
+
+  let idleTimer = null;
+  let demoRestoreTimer = null;
+  let demoRunning = false;
+  let demoShownCount = 0;
+
+  function endPs1ReminderDemo(restoreMode) {
+    if (!demoRunning) return;
+    demoRunning = false;
+    clearTimeout(demoRestoreTimer);
+
+    const gfxBtn = findGradientGfxButton();
+    const nudgeEl = document.getElementById('gluz-gfx-nudge');
+    if (gfxBtn) gfxBtn.classList.remove('gluz-gfx-highlight');
+    if (nudgeEl) nudgeEl.classList.remove('is-open');
+    document.body.classList.remove('gluz-ps1-demo-active');
+
+    if (restoreMode && restoreMode.prevLabel && gfxBtn) {
+      // Restaurar modo anterior si cambió
+      for (let i = 0; i < 4; i++) {
+        const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
+        if (cur.includes(restoreMode.prevLabel)) break;
+        gfxBtn.click();
+      }
+    }
+    if (restoreMode && restoreMode.satEl && restoreMode.wasSatChecked !== null) {
+      if (restoreMode.satEl.type === 'checkbox' && restoreMode.satEl.checked !== restoreMode.wasSatChecked) {
+        restoreMode.satEl.click();
+      }
+    }
+  }
+
+  function startPs1ReminderDemo() {
+    if (demoRunning || isVideoMode || demoShownCount >= 2) return;
+    const pauseMenu = document.getElementById('rockstar-pause-menu');
+    if ((pauseMenu && !pauseMenu.classList.contains('hidden')) || (shareModal && shareModal.classList.contains('is-open'))) {
+      return;
+    }
+
+    const gfxBtn = findGradientGfxButton();
+    const satEl = findSaturationControl();
+    if (!gfxBtn) return;
+
+    demoRunning = true;
+    demoShownCount++;
+
+    const rawBefore = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
+    const prevLabel = rawBefore.includes('VC') || rawBefore.includes('VICE') ? 'VC' : (rawBefore.includes('PS1') ? 'PS1' : 'HD');
+    const wasSatChecked = satEl && satEl.type === 'checkbox' ? satEl.checked : null;
+
+    // Cambiar específicamente a PS1 (nunca HD ni VC/Vice City)
+    for (let i = 0; i < 4; i++) {
+      const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
+      if (cur.includes('PS1')) break;
+      gfxBtn.click();
+    }
+
+    // Encender saturación
+    if (satEl) {
+      if (satEl.type === 'checkbox' && !satEl.checked) satEl.click();
+      else if (satEl.tagName === 'BUTTON' && !satEl.classList.contains('active')) satEl.click();
+    }
+
+    document.body.classList.add('gluz-ps1-demo-active');
+    gfxBtn.classList.add('gluz-gfx-highlight');
+    const nudgeEl = document.getElementById('gluz-gfx-nudge');
+    if (nudgeEl) nudgeEl.classList.add('is-open');
+
+    demoRestoreTimer = setTimeout(() => {
+      endPs1ReminderDemo({ prevLabel, satEl, wasSatChecked });
+    }, 3800);
+  }
+
+  function resetIdleWatcher(e) {
+    if (demoRunning) {
+      const gfxBtn = findGradientGfxButton();
+      // Si el usuario toca el botón gradiente durante el demo, se queda con el cambio; si toca otra cosa, se restaura
+      const clickedGfx = e && e.target && gfxBtn && gfxBtn.contains(e.target);
+      endPs1ReminderDemo(clickedGfx ? null : undefined);
+    }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(startPs1ReminderDemo, 7500);
+  }
+
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, resetIdleWatcher, { passive: true });
+  });
+  resetIdleWatcher();
+
+  // Atajo [V] para alternar video en TV
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'v' || e.key === 'V') {
+      if (isVideoMode) closeVideoPlayer();
+      else openVideoPlayer();
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
 
 
+  
