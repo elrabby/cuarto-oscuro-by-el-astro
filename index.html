@@ -1,13 +1,79 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script id="gluz-core-patch-v2">
+<script id="gluz-core-patch-v3">
 (function () {
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 820;
   window.__GLUZ_IS_MOBILE = isMobile;
   window.__ZCA_FORCE_PRESERVE_BUFFER = false;
 
-  // Helper de reemplazo visible ZCA -> G-luz (respeta mayúsculas/minúsculas y no rompe rutas internas)
+  // --- Gestión real de Cookies para alimentar al gato dinámicamente ---
+  function setCookie(name, val, days) {
+    try {
+      var d = new Date();
+      d.setTime(d.getTime() + (days || 365) * 86400000);
+      document.cookie = name + '=' + encodeURIComponent(String(val)) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+    } catch (e) {}
+    try { localStorage.setItem(name, String(val)); } catch (e) {}
+  }
+
+  function getCookie(name) {
+    try {
+      var prefix = name + '=';
+      var parts = document.cookie.split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var c = parts[i].trim();
+        if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+      }
+    } catch (e) {}
+    try { return localStorage.getItem(name); } catch (e) {}
+    return null;
+  }
+
+  var now = Date.now();
+  var firstTs = parseInt(getCookie('gluz_first_ts') || '0', 10);
+  if (!firstTs || isNaN(firstTs)) {
+    firstTs = now;
+    setCookie('gluz_first_ts', firstTs, 365);
+  }
+
+  var visitCount = parseInt(getCookie('gluz_visit_count') || '0', 10) || 0;
+  if (!sessionStorage.getItem('gluz_session_counted')) {
+    visitCount += 1;
+    setCookie('gluz_visit_count', visitCount, 365);
+    sessionStorage.setItem('gluz_session_counted', '1');
+  }
+
+  var photosSeen = parseInt(getCookie('gluz_photos_seen') || '1', 10) || 1;
+  var catPets = parseInt(getCookie('gluz_cat_pets') || '0', 10) || 0;
+
+  window.__gluzCookieStats = {
+    getDays: function () {
+      var diffMs = Math.max(0, Date.now() - firstTs);
+      return Math.max(1, Math.floor(diffMs / 86400000) + 1);
+    },
+    getHours: function () {
+      return Math.max(1, Math.floor(Math.max(0, Date.now() - firstTs) / 3600000));
+    },
+    getSessionMinutes: function () {
+      return Math.max(1, Math.floor((Date.now() - now) / 60000));
+    },
+    getVisits: function () { return visitCount; },
+    getPhotosSeen: function () { return photosSeen; },
+    incPhotosSeen: function () {
+      photosSeen += 1;
+      setCookie('gluz_photos_seen', photosSeen, 365);
+      return photosSeen;
+    },
+    getCatPets: function () { return catPets; },
+    incCatPets: function () {
+      catPets += 1;
+      setCookie('gluz_cat_pets', catPets, 365);
+      return catPets;
+    }
+  };
+
+  // --- Reemplazo de marca ZCA -> G-luz sin tocar rutas externas ---
   window.__gluzBrandText = function (str) {
     if (typeof str !== 'string') return str;
     if (str.indexOf('http://') === 0 || str.indexOf('https://') === 0 || str.indexOf('data:') === 0) return str;
@@ -19,7 +85,6 @@
       .replace(/zca(?=[_\-\s/•.])/g, 'G-luz');
   };
 
-  // Interceptar texto dibujado dentro de la textura 2D de la TV (ej. "ZCA // ARCHIVE" -> "G-LUZ // ARCHIVE")
   if (window.CanvasRenderingContext2D) {
     var origFillText = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
@@ -37,7 +102,6 @@
     };
   }
 
-  // Interceptar nombres de archivo en descargas (<a download="...">)
   var origSetAttr = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function (name, value) {
     if (name && name.toLowerCase() === 'download' && typeof value === 'string') {
@@ -53,7 +117,7 @@
     return origAnchorClick.call(this);
   };
 
-  // Contexto WebGL ligero sin congelar requestAnimationFrame al abrir menús
+  // --- Contexto WebGL fluido sin bloqueos ---
   var origGetContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, attrs) {
     if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
@@ -2268,15 +2332,36 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
 #zca-np2.zrc-compact .zrc-compact-row { display: flex !important; align-items: center; gap: 10px; }
 #zca-np2 .zrc-compact-row { display: none; }
 </style>
-<style id="gluz-lowpoly-ui-v2">
+<style id="gluz-lowpoly-ui-v3">
   html, body, #canvas-container {
+    background: radial-gradient(circle at 50% 42%, #191326 0%, #0b0d17 65%, #06070d 100%) !important;
     overscroll-behavior: none;
   }
   #canvas-container canvas {
     touch-action: none;
+    transition: filter 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease;
   }
 
-  /* Estética Low-Poly facetada reutilizable */
+  /* Revelado tipo cuarto oscuro fotográfico al cargar la escena 3D (sin negro vacío debajo del HUD) */
+  #gluz-darkroom-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 22;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 42, 133, 0.16) 0%, rgba(11, 13, 23, 0.88) 62%, rgba(6, 7, 13, 0.96) 100%);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    opacity: 1;
+    transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 1.25s ease;
+  }
+  #gluz-darkroom-veil.is-developed {
+    opacity: 0;
+    backdrop-filter: blur(0px) saturate(1);
+    -webkit-backdrop-filter: blur(0px) saturate(1);
+  }
+
+  /* Estética Low-Poly facetada */
   .gluz-lp-card {
     background: linear-gradient(145deg, rgba(11, 14, 24, 0.94), rgba(20, 25, 42, 0.92));
     border: 1px solid rgba(0, 245, 212, 0.45);
@@ -2290,7 +2375,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 8px 14px;
+    padding: 9px 15px;
     font-family: 'Oswald', sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -2312,7 +2397,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 8px 13px;
     font-family: 'Share Tech Mono', monospace;
     font-size: 11px;
     letter-spacing: 0.06em;
@@ -2328,7 +2413,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     color: #00f5d4;
   }
 
-  /* Botón VIDEO interactivo garantizado */
+  /* Botón VIDEO interactivo en TV */
   #btn-tv-video {
     position: relative;
     z-index: 45;
@@ -2342,7 +2427,6 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     box-shadow: 0 0 16px rgba(255, 42, 133, 0.75) !important;
   }
 
-  /* Contenedor de Video Vimeo proyectado en TV o modo CRT flotante */
   #gluz-tv-video-stage {
     position: fixed;
     inset: 0;
@@ -2369,7 +2453,6 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       0 20px 60px rgba(0, 0, 0, 0.9),
       0 0 28px rgba(0, 245, 212, 0.35),
       inset 0 0 26px rgba(0, 0, 0, 0.85);
-    transition: box-shadow 0.2s ease;
   }
   #gluz-tv-video-frame.is-projected {
     left: 0;
@@ -2444,7 +2527,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     color: #05070c;
   }
 
-  /* Modal integrado de Compartir Low-Poly */
+  /* Modal Low-Poly de Compartir (sin enlaces a código) */
   #gluz-share-modal {
     position: fixed;
     inset: 0;
@@ -2460,7 +2543,6 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     display: flex;
   }
 
-  /* Toast Low-Poly */
   #gluz-toast {
     position: fixed;
     top: 16px;
@@ -2479,53 +2561,189 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     transform: translateX(-50%) translateY(0);
   }
 
-  /* Animación de recordatorio de gráficos PS1 + Saturación */
-  @keyframes gluzGradientPulse {
+  /* Animación suave de entrada y salida para el cambio de gráficos PS1 + Saturación */
+  @keyframes gluzMonitorGradientPulse {
     0%, 100% {
-      box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.85), 0 0 18px rgba(0, 245, 212, 0.9);
-      transform: scale(1.12);
+      box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.9), 0 0 18px rgba(0, 245, 212, 0.95);
+      transform: scale(1.1);
     }
     50% {
-      box-shadow: 0 0 0 10px rgba(255, 42, 133, 0), 0 0 26px rgba(255, 230, 0, 0.95);
+      box-shadow: 0 0 0 11px rgba(255, 42, 133, 0), 0 0 28px rgba(255, 230, 0, 0.95);
       transform: scale(1.22);
     }
   }
   .gluz-gfx-highlight {
-    animation: gluzGradientPulse 0.9s infinite ease-in-out !important;
+    animation: gluzMonitorGradientPulse 0.95s infinite ease-in-out !important;
     outline: 2px solid #ffe600 !important;
-    z-index: 75 !important;
+    z-index: 78 !important;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
   }
   body.gluz-ps1-demo-active #canvas-container canvas {
     image-rendering: pixelated;
-    filter: saturate(1.75) contrast(1.16) brightness(1.04);
+    filter: saturate(1.78) contrast(1.16) brightness(1.04);
   }
   #gluz-gfx-nudge {
     position: fixed;
-    top: 126px;
+    top: 120px;
     right: 12px;
-    z-index: 76;
+    z-index: 77;
     max-width: 245px;
     padding: 10px 12px;
-    display: none;
-    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #gluz-gfx-nudge.is-open {
-    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
   }
 
-  /* Reubicación y rediseño del Slider de Ventana en Móvil (sin encimar subtítulos ni al gato) */
+  /* Animación del gato 2D del botón (#zc33-cat) + globo de diálogo (#zc33-bub) */
+  @keyframes gluzCat2dIdle {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    25% {
+      transform: translateY(-3px) rotate(-3deg) scale(1.03);
+    }
+    50% {
+      transform: translateY(0px) rotate(2.5deg) scale(1);
+    }
+    75% {
+      transform: translateY(-2px) rotate(-1.5deg) scale(1.02);
+    }
+  }
+  @keyframes gluzCat2dPurrBounce {
+    0% { transform: scale(1) rotate(0deg); }
+    30% { transform: scale(1.22, 0.88) rotate(-8deg); }
+    60% { transform: scale(0.92, 1.15) rotate(7deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  #zc33-cat {
+    animation: gluzCat2dIdle 3.4s ease-in-out infinite !important;
+    transform-origin: bottom center !important;
+    cursor: pointer !important;
+    filter: drop-shadow(0 4px 10px rgba(0, 245, 212, 0.32));
+    transition: filter 0.25s ease;
+  }
+  #zc33-cat:hover {
+    filter: drop-shadow(0 0 12px rgba(255, 42, 133, 0.75));
+  }
+  #zc33-cat.is-purring {
+    animation: gluzCat2dPurrBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #zc33-bub {
+    transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* Perfeccionamiento de vista móvil y teléfono sin romper funcionalidad */
   @media (max-width: 768px) {
+    #zca-title-block {
+      margin: 8px 10px 2px 10px !important;
+      max-width: calc(100vw - 134px) !important;
+    }
+    #zca-title-block #zca-main-title {
+      font-size: clamp(30px, 9vw, 42px) !important;
+      line-height: 0.92 !important;
+    }
+    #zca-title-block .zca-rebel-word1 {
+      font-size: 17px !important;
+    }
+    #zca-title-block .zca-rebel-stamp {
+      font-size: 10.5px !important;
+    }
+    #zca-sub-title {
+      font-size: 10.5px !important;
+      letter-spacing: 0.05em !important;
+    }
+
+    /* HUD superior derecho limpio y sin solapamientos */
+    aside.fixed.top-3.right-3 {
+      top: 8px !important;
+      right: 8px !important;
+      gap: 5px !important;
+      transform: scale(0.88);
+      transform-origin: top right;
+    }
+
+    /* Dock inferior horizontal ergonómico para dejar la TV totalmente despejada */
+    div:has(> #btn-prev) {
+      top: auto !important;
+      bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      flex-direction: row !important;
+      width: max-content !important;
+      max-width: calc(100vw - 16px) !important;
+      justify-content: center !important;
+      background: linear-gradient(135deg, rgba(10, 13, 22, 0.88), rgba(19, 24, 40, 0.86)) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 5px 8px !important;
+      border-radius: 14px !important;
+      border: 1px solid rgba(0, 245, 212, 0.35) !important;
+      gap: 5px !important;
+      z-index: 42 !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75) !important;
+    }
+    #btn-prev, #btn-next, #btn-zoom, #btn-save, #btn-tv-video {
+      min-width: 38px !important;
+      min-height: 38px !important;
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+    }
+
+    /* Radar y subtítulos bien distribuidos encima del dock */
+    .gta-radar {
+      width: 74px !important;
+      height: 74px !important;
+    }
+    div:has(> .gta-radar) {
+      bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+      left: 8px !important;
+    }
+    div:has(> #gta-subtitle) {
+      bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+      left: auto !important;
+      right: 62px !important;
+      transform: none !important;
+      width: calc(100vw - 154px) !important;
+      text-align: right !important;
+    }
+    #gta-subtitle {
+      font-size: 10.5px !important;
+      line-height: 1.25 !important;
+    }
+
+    /* Gato 2D y globo en esquina derecha sobre el dock */
+    #zc33-cat {
+      bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+      right: 8px !important;
+      width: 46px !important;
+      height: 46px !important;
+    }
+    #zc33-bub {
+      bottom: calc(114px + env(safe-area-inset-bottom)) !important;
+      right: 8px !important;
+      max-width: min(260px, calc(100vw - 24px)) !important;
+      font-size: 11px !important;
+    }
+
+    /* Slider de ventana reubicado encima del radar sin chocar con nada */
     .gluz-window-slider-dock {
       position: fixed !important;
-      left: 10px !important;
-      bottom: calc(166px + env(safe-area-inset-bottom)) !important;
+      left: 8px !important;
+      bottom: calc(146px + env(safe-area-inset-bottom)) !important;
       right: auto !important;
       top: auto !important;
       z-index: 36 !important;
       display: flex !important;
       align-items: center !important;
-      gap: 7px !important;
-      padding: 6px 10px !important;
+      gap: 6px !important;
+      padding: 5px 9px !important;
       background: linear-gradient(135deg, rgba(9, 13, 22, 0.88), rgba(20, 26, 44, 0.86)) !important;
       border: 1px solid rgba(0, 245, 212, 0.5) !important;
       clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px) !important;
@@ -2536,7 +2754,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     .gluz-window-slider-dock input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      width: 74px !important;
+      width: 68px !important;
       height: 5px !important;
       border-radius: 999px;
       background: linear-gradient(90deg, #ff2a85, #00f5d4) !important;
@@ -2546,8 +2764,8 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     .gluz-window-slider-dock input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       background: #ffe600;
       border: 2px solid #070910;
       clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
@@ -2557,15 +2775,16 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       font-family: 'Share Tech Mono', monospace;
       font-size: 10px;
       color: #00f5d4;
-      min-width: 28px;
+      min-width: 26px;
       text-align: right;
     }
 
-    /* Subtítulo inferior limpio sin colisiones */
-    #gta-subtitle {
-      font-size: 11px !important;
-      line-height: 1.25 !important;
-      max-width: calc(100vw - 155px) !important;
+    /* Pulido del teléfono/modal social dentro de la app (#gta-social-modal) */
+    #gta-social-modal > div {
+      width: min(94vw, 410px) !important;
+      max-height: 82dvh !important;
+      border-radius: 22px !important;
+      overflow-y: auto !important;
     }
   }
 </style>
@@ -2601,6 +2820,8 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
 </aside>
 <div id="canvas-container"></div>
   <div class="viewport-scanlines"></div>
+<div id="gluz-darkroom-veil" aria-hidden="true"></div>
+
 <div id="gluz-tv-video-stage" aria-hidden="true">
   <div id="gluz-tv-video-frame">
     <div id="gluz-tv-video-bar">
@@ -2626,12 +2847,12 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
     MODO PS1 + SATURACIÓN ACTIVA
   </div>
   <p style="margin:4px 0 0;font-family:'Share Tech Mono',monospace;font-size:10.5px;line-height:1.35;color:#e2e8f0;">
-    Toca el <span style="color:#00f5d4;font-weight:bold;">ícono gradiente</span> arriba para alternar entre gráficos <span style="color:#ff2a85;">PS1 / VC / HD</span> y saturación cuando quieras.
+    Toca el <span style="color:#00f5d4;font-weight:bold;">botón de monitor gradiente</span> señalado arriba para alternar gráficos <span style="color:#ff2a85;">PS1 / VC / HD</span> y saturación.
   </p>
 </div>
 
 <div id="gluz-share-modal" role="dialog" aria-modal="true" aria-label="Compartir Cuarto Oscuro G-luz">
-  <div class="gluz-lp-card" style="width:min(92vw,420px);padding:20px;color:#f8fafc;position:relative;">
+  <div class="gluz-lp-card" style="width:min(92vw,410px);padding:20px;color:#f8fafc;position:relative;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <span style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.12em;color:#00f5d4;border:1px solid rgba(0,245,212,.45);padding:2px 8px;">
         LOW-POLY EXPERIENCE // EL ASTRO
@@ -2639,19 +2860,18 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       <button type="button" id="btn-close-share-modal" class="gluz-vid-chip" style="color:#ff2a85;border-color:#ff2a85;">✕</button>
     </div>
 
-    <!-- Arte geométrico Low-Poly decorativo -->
-    <div style="margin:8px 0 12px;padding:12px;background:linear-gradient(120deg,rgba(255,42,133,.18),rgba(0,245,212,.14));clip-path:polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px);border-left:3px solid #ff2a85;">
+    <div style="margin:8px 0 12px;padding:13px;background:linear-gradient(120deg,rgba(255,42,133,.18),rgba(0,245,212,.14));clip-path:polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px);border-left:3px solid #ff2a85;">
       <h3 style="margin:0;font-family:'Oswald',sans-serif;font-size:22px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:#ffffff;">
         CUARTO OSCURO — <span style="color:#00f5d4;">G-LUZ</span>
       </h3>
       <p style="margin:6px 0 0;font-family:'Share Tech Mono',monospace;font-size:11.5px;line-height:1.4;color:#cbd5e1;">
-        Explora el cuarto 3D interactivo, sintoniza la TV CRT, cambia a gráficos PS1 y descarga el archivo completo de G-luz.
+        Invita a alguien a explorar el cuarto 3D interactivo, sintonizar la TV CRT en modo PS1 y descargar las fotos de la sesión.
       </p>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-      <button type="button" id="btn-share-native" class="gluz-lp-btn">
-        <span>↗ COMPARTIR SITIO</span>
+      <button type="button" id="btn-share-native" class="gluz-lp-btn" style="grid-column:1 / -1;">
+        <span>↗ COMPARTIR CUARTO OSCURO</span>
       </button>
       <button type="button" id="btn-share-copy" class="gluz-lp-btn-ghost">
         <span>⧉ COPIAR ENLACE</span>
@@ -2659,13 +2879,11 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       <a id="link-share-wa" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;text-align:center;">
         <span>WHATSAPP</span>
       </a>
-      <a href="https://github.com/elrabby/cuarto-oscuro-by-el-astro" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;text-align:center;">
-        <span>GITHUB // PROYECTO</span>
-      </a>
     </div>
   </div>
 </div>
 
+<div id="gluz-toast" class="gluz-lp-card"></div>
 <div id="gluz-toast" class="gluz-lp-card"></div>
 <div class="fixed top-3 left-3 sm:top-5 sm:left-5 z-20 flex flex-col gap-1.5">
     <div id="zca-title-block" class="inline-flex flex-col items-start">
@@ -19169,7 +19387,7 @@ html body #zc33-bub .zca-cookie-btn-mini:hover { transform: rotate(-2deg) scale(
   }
 })();
 </script>
-<script type="module" id="gluz-runtime-v2">
+<script type="module" id="gluz-runtime-v3">
 import * as THREE from 'three';
 
 (function () {
@@ -19178,7 +19396,6 @@ import * as THREE from 'three';
     'https://player.vimeo.com/video/' + VIMEO_ID +
     '?autoplay=1&loop=1&autopause=0&title=0&byline=0&portrait=0&badge=0&dnt=1';
   const SITE_LIVE_URL = 'https://elrabby.github.io/cuarto-oscuro-by-el-astro/';
-  const SITE_REPO_URL = 'https://github.com/elrabby/cuarto-oscuro-by-el-astro';
 
   // --- 1. Toast Low-Poly ---
   const toastEl = document.getElementById('gluz-toast');
@@ -19191,7 +19408,41 @@ import * as THREE from 'three';
     toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
   }
 
-  // --- 2. Reemplazo en vivo ZCA -> G-luz en todo el DOM (menús, HUD, subtítulos, etiquetas) ---
+  // --- 2. Revelado suave tipo Cuarto Oscuro (elimina el negro debajo del HUD al cargar) ---
+  let roomDeveloped = false;
+  function developDarkroomScene() {
+    if (roomDeveloped) return;
+    roomDeveloped = true;
+
+    const veil = document.getElementById('gluz-darkroom-veil');
+    if (veil) {
+      requestAnimationFrame(() => {
+        veil.classList.add('is-developed');
+        setTimeout(() => { veil.style.display = 'none'; }, 1350);
+      });
+    }
+
+    // Suavizar cualquier cortinilla negra original sin romper su lógica
+    document.querySelectorAll('div').forEach((el) => {
+      if (el.id === 'gluz-darkroom-veil' || el.id === 'canvas-container') return;
+      const cs = getComputedStyle(el);
+      if (
+        cs.position === 'fixed' &&
+        parseInt(cs.zIndex || '0', 10) >= 15 &&
+        parseInt(cs.zIndex || '0', 10) <= 55 &&
+        el.offsetWidth >= window.innerWidth * 0.9 &&
+        el.offsetHeight >= window.innerHeight * 0.9 &&
+        !el.querySelector('button, input, iframe')
+      ) {
+        el.style.transition = 'opacity 0.95s ease';
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+      }
+    });
+  }
+  setTimeout(developDarkroomScene, 1400);
+
+  // --- 3. Reemplazo en vivo ZCA -> G-luz en el DOM ---
   function sanitizeNodeText(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -19220,11 +19471,115 @@ import * as THREE from 'three';
     }
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
 
-  // --- 3. Video Vimeo Interactivo en la TV (Proyección 3D + fallback CRT garantizado) ---
+  // --- 4. Gato 2D + Gato 3D ("real") con movimientos extra, doble toque y consejos dinámicos desde cookies cada minuto ---
+  const stats = window.__gluzCookieStats;
+  let lastTipIdx = -1;
+  let catAutoHideTimer = null;
+
+  function buildCookieTip() {
+    const days = stats.getDays();
+    const hours = stats.getHours();
+    const visits = stats.getVisits();
+    const photos = stats.getPhotosSeen();
+    const pets = stats.getCatPets();
+    const mins = stats.getSessionMinutes();
+
+    const dayLabel = days === 1
+      ? (hours <= 1 ? 'tu primer día en el cuarto' : `tu primer día (${hours} h desde tu primera entrada)`)
+      : `${days} días desde tu primera visita`;
+
+    const tips = [
+      `Miau… llevas ${dayLabel} y ${visits} ${visits === 1 ? 'visita' : 'visitas'} registradas. Toca el botón de monitor gradiente arriba para probar gráficos PS1.`,
+      `Dato de sesión: ya exploraste ${photos} ${photos === 1 ? 'toma' : 'tomas'} de G-luz. Haz doble toque directo sobre mí en 3D o sobre la TV para acercarte.`,
+      `Consejo de cuarto oscuro: desliza el control de ventana a la izquierda para cambiar la luz ambiental mientras ves las fotos de G-luz.`,
+      `Miau… llevamos ${mins} ${mins === 1 ? 'minuto' : 'minutos'} aquí (${dayLabel}). Sintoniza el botón VIDEO para ver la sesión de G-luz en HD.`,
+      `Me has acariciado ${pets} ${pets === 1 ? 'vez' : 'veces'} en total. Abre el ÍNDICE [ESC] si quieres descargar cualquier foto en calidad RAW.`,
+      `Tip retro: en el menú de gráficos (ícono de monitor gradiente) puedes alternar entre PS1, VC y HD cuando quieras.`
+    ];
+
+    let idx = Math.floor(Math.random() * tips.length);
+    if (idx === lastTipIdx) idx = (idx + 1) % tips.length;
+    lastTipIdx = idx;
+    return tips[idx];
+  }
+
+  function hydrateStaticCatText(raw) {
+    if (!raw || typeof raw !== 'string') return buildCookieTip();
+    const days = stats.getDays();
+    const visits = stats.getVisits();
+    // Si el texto original pide cookies o trae días estáticos, reemplazar con frase dinámica real
+    if (/cookie|galleta|d[ií]as|visita/i.test(raw)) {
+      return buildCookieTip();
+    }
+    return raw
+      .replace(/\b\d+\s*d[ií]as?\b/gi, `${days} ${days === 1 ? 'día' : 'días'}`)
+      .replace(/\b\d+\s*visitas?\b/gi, `${visits} ${visits === 1 ? 'visita' : 'visitas'}`);
+  }
+
+  function speakCatTip(customText) {
+    const catBtn = document.getElementById('zc33-cat');
+    const bub = document.getElementById('zc33-bub');
+    if (catBtn) {
+      catBtn.classList.remove('is-purring');
+      void catBtn.offsetWidth;
+      catBtn.classList.add('is-purring');
+    }
+    if (bub) {
+      bub.textContent = customText || buildCookieTip();
+      bub.classList.remove('hidden');
+      bub.style.display = 'block';
+      bub.style.opacity = '1';
+      bub.style.transform = 'translateY(0) scale(1)';
+      clearTimeout(catAutoHideTimer);
+      catAutoHideTimer = setTimeout(() => {
+        bub.style.opacity = '0';
+        bub.style.transform = 'translateY(4px) scale(0.97)';
+      }, 8500);
+    }
+  }
+
+  // Interceptar globo del gato 2D para que nunca muestre textos estáticos ni pida cookies
+  const catBubEl = document.getElementById('zc33-bub');
+  if (catBubEl) {
+    new MutationObserver(() => {
+      const current = catBubEl.textContent || '';
+      if (/cookie|galleta/i.test(current)) {
+        catBubEl.textContent = buildCookieTip();
+      }
+    }).observe(catBubEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  const cat2dBtn = document.getElementById('zc33-cat');
+  if (cat2dBtn) {
+    cat2dBtn.addEventListener('click', () => {
+      stats.incCatPets();
+      setTimeout(() => {
+        const bub = document.getElementById('zc33-bub');
+        if (bub) bub.textContent = hydrateStaticCatText(bub.textContent);
+      }, 40);
+    });
+  }
+
+  // Consejo automático del gato cada 60 segundos sin necesidad de tocarlo
+  setInterval(() => {
+    const pauseMenu = document.getElementById('rockstar-pause-menu');
+    const shareModal = document.getElementById('gluz-share-modal');
+    if ((pauseMenu && !pauseMenu.classList.contains('hidden')) || (shareModal && shareModal.classList.contains('is-open'))) {
+      return;
+    }
+    speakCatTip();
+  }, 60000);
+
+  // --- 5. Escena Three.js: Gato 3D ("real") con más movimiento + doble toque + Proyección TV ---
   let activeScene = null;
   let activeCamera = null;
   let activeRenderer = null;
   let tvScreenMesh = null;
+  let cat3dRoot = null;
+  let cat3dBasePos = null;
+  let cat3dBaseRot = null;
+  let cat3dBaseScale = null;
+  let cat3dExcitedUntil = 0;
   let isVideoMode = false;
   let isCinemaExpanded = false;
   let staticShadowsBaked = false;
@@ -19232,6 +19587,122 @@ import * as THREE from 'three';
   let prevCh = 'CH 01';
   let prevMeta = '';
 
+  function find3dCatInScene(scene) {
+    if (!scene) return null;
+    let namedMatch = null;
+    scene.traverse((obj) => {
+      if (namedMatch || !obj) return;
+      const n = (obj.name || '').toLowerCase();
+      if (n.includes('cat') || n.includes('gato') || n.includes('zc33') || n.includes('kitty') || n.includes('neko') || n.includes('mascota')) {
+        namedMatch = obj;
+      }
+    });
+    if (namedMatch) return namedMatch;
+
+    // Heurística por tamaño y geometría si el grupo del gato no tiene nombre explícito
+    let candidate = null;
+    const box = new THREE.Box3();
+    const size = new THREE.Vector3();
+    scene.children.forEach((child) => {
+      if (candidate || !child || child.isLight || child.isCamera) return;
+      let meshCount = 0;
+      child.traverse((m) => { if (m.isMesh) meshCount++; });
+      if (meshCount < 3 || meshCount > 35) return;
+      box.setFromObject(child);
+      if (box.isEmpty()) return;
+      box.getSize(size);
+      if (size.y >= 0.12 && size.y <= 0.65 && size.x <= 0.65 && size.z <= 0.65) {
+        candidate = child;
+      }
+    });
+    return candidate;
+  }
+
+  function animate3dCat(timeSec) {
+    if (!cat3dRoot && activeScene) {
+      cat3dRoot = find3dCatInScene(activeScene);
+      if (cat3dRoot) {
+        cat3dBasePos = cat3dRoot.position.clone();
+        cat3dBaseRot = cat3dRoot.rotation.clone();
+        cat3dBaseScale = cat3dRoot.scale.clone();
+      }
+    }
+    if (!cat3dRoot || !cat3dBasePos || !cat3dBaseRot || !cat3dBaseScale) return;
+
+    const nowMs = performance.now();
+    const excited = nowMs < cat3dExcitedUntil;
+
+    // Respiración rítmica + balanceo curioso + saltito periódico o reacción al doble toque
+    const breath = Math.sin(timeSec * 3.1) * 0.032;
+    const lookYaw = Math.sin(timeSec * 0.85) * 0.22 + Math.sin(timeSec * 2.1) * 0.06;
+    const headTilt = Math.cos(timeSec * 1.35) * 0.065;
+    const periodicHop = Math.max(0, Math.sin(timeSec * 0.9)) > 0.965
+      ? Math.abs(Math.sin(timeSec * 14)) * 0.028
+      : 0;
+
+    if (excited) {
+      const t = (cat3dExcitedUntil - nowMs) / 900;
+      const bounce = Math.abs(Math.sin(t * Math.PI * 3)) * 0.085;
+      cat3dRoot.position.y = cat3dBasePos.y + bounce;
+      cat3dRoot.rotation.y = cat3dBaseRot.y + Math.sin(t * Math.PI * 4) * 0.55;
+      cat3dRoot.rotation.z = cat3dBaseRot.z + Math.cos(t * Math.PI * 4) * 0.14;
+      cat3dRoot.scale.set(
+        cat3dBaseScale.x * (1 + bounce * 0.7),
+        cat3dBaseScale.y * (1 + bounce * 1.1),
+        cat3dBaseScale.z * (1 + bounce * 0.7)
+      );
+    } else {
+      cat3dRoot.position.y = cat3dBasePos.y + periodicHop;
+      cat3dRoot.rotation.y = cat3dBaseRot.y + lookYaw;
+      cat3dRoot.rotation.z = cat3dBaseRot.z + headTilt;
+      cat3dRoot.scale.set(
+        cat3dBaseScale.x * (1 + breath * 0.5),
+        cat3dBaseScale.y * (1 + breath),
+        cat3dBaseScale.z * (1 + breath * 0.5)
+      );
+    }
+  }
+
+  // Doble toque / doble clic en el gato 3D "real" -> dispara trigger del gato 2D y suelta consejo
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  let lastCat3dTapTime = 0;
+  let tapStartPos = { x: 0, y: 0 };
+
+  function hitTest3dCat(clientX, clientY) {
+    if (!cat3dRoot || !activeCamera || !activeRenderer) return false;
+    const rect = activeRenderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, activeCamera);
+    const hits = raycaster.intersectObject(cat3dRoot, true);
+    return hits && hits.length > 0;
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    tapStartPos = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+
+  window.addEventListener('pointerup', (e) => {
+    const moved = Math.hypot(e.clientX - tapStartPos.x, e.clientY - tapStartPos.y);
+    if (moved > 14) return;
+    if (!hitTest3dCat(e.clientX, e.clientY)) return;
+
+    const nowTap = Date.now();
+    if (nowTap - lastCat3dTapTime <= 380) {
+      lastCat3dTapTime = 0;
+      cat3dExcitedUntil = performance.now() + 900;
+      stats.incCatPets();
+      const catBtn = document.getElementById('zc33-cat');
+      if (catBtn) catBtn.click();
+      speakCatTip();
+    } else {
+      lastCat3dTapTime = nowTap;
+    }
+  }, { passive: true });
+
+  // --- 6. Proyección Video Vimeo en TV ---
   const stageEl = document.getElementById('gluz-tv-video-stage');
   const frameEl = document.getElementById('gluz-tv-video-frame');
   const iframeEl = document.getElementById('gluz-vimeo-iframe');
@@ -19335,9 +19806,8 @@ import * as THREE from 'three';
     });
     const p0 = toPx(_vTL), p1 = toPx(_vTR), p2 = toPx(_vBL), p3 = toPx(_vBR);
     const area = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-
-    // Si en móvil la pantalla proyectada es muy chica (<180px ancho) o está de espaldas, usar visor CRT centrado legible
     const screenW = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+
     if (area <= 180 || (window.__GLUZ_IS_MOBILE && screenW < 210)) {
       frameEl.classList.remove('is-projected');
       frameEl.style.transform = '';
@@ -19351,6 +19821,7 @@ import * as THREE from 'three';
     }
   }
 
+  let firstFrameRendered = false;
   const origRender = THREE.WebGLRenderer.prototype.render;
   THREE.WebGLRenderer.prototype.render = function (scene, camera) {
     activeRenderer = this;
@@ -19363,7 +19834,14 @@ import * as THREE from 'three';
       staticShadowsBaked = true;
     }
 
+    animate3dCat(performance.now() * 0.001);
     origRender.call(this, scene, camera);
+
+    if (!firstFrameRendered) {
+      firstFrameRendered = true;
+      setTimeout(developDarkroomScene, 180);
+    }
+
     if (isVideoMode) syncVideoProjection();
   };
 
@@ -19438,15 +19916,13 @@ import * as THREE from 'three';
     if (metaEl && prevMeta) metaEl.textContent = prevMeta;
   }
 
-  // Vincular botón VIDEO con soporte inmediato táctil y clic
   if (btnVideo) {
-    const toggleVid = (e) => {
+    btnVideo.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (isVideoMode) closeVideoPlayer();
       else openVideoPlayer();
-    };
-    btnVideo.addEventListener('click', toggleVid);
+    });
   }
   if (btnExitVideo) {
     btnExitVideo.addEventListener('click', (e) => {
@@ -19468,7 +19944,13 @@ import * as THREE from 'three';
     });
   }
 
-  // --- 4. Sistema Integrado de Compartir Low-Poly ---
+  // Contar fotos vistas en cookies cuando el usuario navega canales
+  ['btn-prev', 'btn-next'].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', () => stats.incPhotosSeen());
+  });
+
+  // --- 7. Compartir Low-Poly (sin botón ni mención a código) ---
   const shareModal = document.getElementById('gluz-share-modal');
   const shareCopyBtn = document.getElementById('btn-share-copy');
   const shareNativeBtn = document.getElementById('btn-share-native');
@@ -19506,7 +19988,7 @@ import * as THREE from 'three';
       await navigator.clipboard.writeText(SITE_LIVE_URL);
       showToast('ENLACE COPIADO: ' + SITE_LIVE_URL);
     } catch (e) {
-      showToast('SITIO: ' + SITE_LIVE_URL);
+      showToast(SITE_LIVE_URL);
     }
   }
 
@@ -19529,7 +20011,6 @@ import * as THREE from 'three';
   }
   if (btnTvShareVid) btnTvShareVid.addEventListener('click', openShareModal);
 
-  // Invitar a compartir después de descargar una foto RAW
   const btnSave = document.getElementById('btn-save');
   if (btnSave) {
     btnSave.addEventListener('click', () => {
@@ -19539,7 +20020,6 @@ import * as THREE from 'three';
     });
   }
 
-  // Inyectar bloque Low-Poly de invitación + tarjeta CH 00 VIDEO dentro del Menú de Pausa / Índice
   function enhancePauseMenu() {
     const pauseMenu = document.getElementById('rockstar-pause-menu');
     if (pauseMenu && !document.getElementById('gluz-menu-share-banner')) {
@@ -19553,12 +20033,11 @@ import * as THREE from 'three';
             'CUARTO OSCURO // G-LUZ BY EL ASTRO' +
           '</div>' +
           '<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:#cbd5e1;margin-top:2px;">' +
-            '¿Te latió el recorrido 3D? Compártelo o explora el código abierto del cuarto.' +
+            '¿Te latió el recorrido 3D? Compártelo para que más gente entre al cuarto de G-luz.' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
           '<button type="button" id="btn-menu-share-gluz" class="gluz-lp-btn">↗ COMPARTIR EXPERIENCIA</button>' +
-          '<a href="' + SITE_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="gluz-lp-btn-ghost" style="text-decoration:none;">VER EN GITHUB</a>' +
         '</div>';
 
       const grid = document.getElementById('pause-contact-grid');
@@ -19600,13 +20079,12 @@ import * as THREE from 'three';
     new MutationObserver(enhancePauseMenu).observe(pauseGrid, { childList: true });
   }
 
-  // --- 5. Reubicación y mejora visual del Slider de Ventana en Móvil ---
+  // --- 8. Reubicación y mejora visual del Slider de Ventana en Móvil ---
   function relocateMobileWindowSlider() {
     const ranges = Array.from(document.querySelectorAll('input[type="range"]'));
     for (const r of ranges) {
       const container = r.closest('div');
       if (!container || container.closest('#rockstar-pause-menu') || container.closest('#gta-social-modal')) continue;
-      // Identificar el slider de luz de ventana en la esquina inferior
       const rect = container.getBoundingClientRect();
       if (rect.top > window.innerHeight * 0.55 || container.querySelector('svg')) {
         container.classList.add('gluz-window-slider-dock');
@@ -19632,18 +20110,44 @@ import * as THREE from 'three';
   setTimeout(relocateMobileWindowSlider, 350);
   window.addEventListener('resize', relocateMobileWindowSlider);
 
-  // --- 6. Animación de recordatorio tras inactividad: PS1 + Saturación ON apuntando al ícono gradiente ---
-  function findGradientGfxButton() {
-    const topRightBtns = Array.from(document.querySelectorAll('aside button, header button, .fixed.top-3.right-3 button'));
-    for (const b of topRightBtns) {
-      const info = ((b.id || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.className || '')).toLowerCase();
-      if (info.includes('gfx') || info.includes('graphic') || info.includes('preset') || info.includes('ps1') || info.includes('shader') || info.includes('filter') || info.includes('grad')) {
-        return b;
+  // --- 9. Detección exacta del botón circular con monitor gradiente + animación suave de entrada/salida PS1 + Saturación ---
+  function findGradientMonitorButton() {
+    const allBtns = Array.from(document.querySelectorAll('button, [role="button"]'));
+    let bestBtn = null;
+    let bestScore = -1;
+
+    for (const b of allBtns) {
+      if (!b || b.id === 'btn-tv-video' || (b.id && b.id.startsWith('gluz-'))) continue;
+      const rect = b.getBoundingClientRect();
+      if (rect.width < 24 || rect.height < 24) continue;
+
+      const cs = getComputedStyle(b);
+      const bgImg = (cs.backgroundImage || '') + ' ' + (b.getAttribute('style') || '');
+      const meta = ((b.id || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.className || '')).toLowerCase();
+
+      // Excluir explícitamente música, chat/redes y teléfono/pantalla completa
+      if (meta.includes('music') || meta.includes('audio') || meta.includes('chat') || meta.includes('social') || meta.includes('phone') || meta.includes('tel')) {
+        continue;
+      }
+
+      let score = 0;
+      if (/gradient/i.test(bgImg)) score += 70;
+      if (/ff2a85|ec4899|d946ef|00f5d4|2dd4bf|38bdf8|236,\s*72|0,\s*245/i.test(bgImg)) score += 45;
+      if (meta.includes('gfx') || meta.includes('graphic') || meta.includes('quality') || meta.includes('render') || meta.includes('ps1') || meta.includes('preset') || meta.includes('shader')) {
+        score += 65;
+      }
+      // Ícono SVG de monitor con línea zig-zag (polyline/path)
+      const svg = b.querySelector('svg');
+      if (svg && (svg.querySelector('polyline') || svg.querySelector('path')) && (svg.querySelector('rect') || svg.querySelector('path'))) {
+        score += 30;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestBtn = b;
       }
     }
-    // El 3er botón circular de la fila superior derecha (después de música y chat)
-    if (topRightBtns.length >= 3) return topRightBtns[topRightBtns.length - 1];
-    return null;
+    return bestScore >= 60 ? bestBtn : null;
   }
 
   function findSaturationControl() {
@@ -19659,31 +20163,32 @@ import * as THREE from 'three';
   let demoRestoreTimer = null;
   let demoRunning = false;
   let demoShownCount = 0;
+  let savedDemoState = null;
 
-  function endPs1ReminderDemo(restoreMode) {
+  function endPs1ReminderDemo(keepUserSelection) {
     if (!demoRunning) return;
     demoRunning = false;
     clearTimeout(demoRestoreTimer);
 
-    const gfxBtn = findGradientGfxButton();
+    const gfxBtn = findGradientMonitorButton();
     const nudgeEl = document.getElementById('gluz-gfx-nudge');
     if (gfxBtn) gfxBtn.classList.remove('gluz-gfx-highlight');
     if (nudgeEl) nudgeEl.classList.remove('is-open');
     document.body.classList.remove('gluz-ps1-demo-active');
 
-    if (restoreMode && restoreMode.prevLabel && gfxBtn) {
-      // Restaurar modo anterior si cambió
+    if (!keepUserSelection && savedDemoState && gfxBtn) {
       for (let i = 0; i < 4; i++) {
-        const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
-        if (cur.includes(restoreMode.prevLabel)) break;
+        const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '') + ' ' + (gfxBtn.dataset.preset || '')).toUpperCase();
+        if (cur.includes(savedDemoState.prevLabel)) break;
         gfxBtn.click();
       }
     }
-    if (restoreMode && restoreMode.satEl && restoreMode.wasSatChecked !== null) {
-      if (restoreMode.satEl.type === 'checkbox' && restoreMode.satEl.checked !== restoreMode.wasSatChecked) {
-        restoreMode.satEl.click();
+    if (!keepUserSelection && savedDemoState && savedDemoState.satEl && savedDemoState.wasSatChecked !== null) {
+      if (savedDemoState.satEl.type === 'checkbox' && savedDemoState.satEl.checked !== savedDemoState.wasSatChecked) {
+        savedDemoState.satEl.click();
       }
     }
+    savedDemoState = null;
   }
 
   function startPs1ReminderDemo() {
@@ -19693,20 +20198,21 @@ import * as THREE from 'three';
       return;
     }
 
-    const gfxBtn = findGradientGfxButton();
+    const gfxBtn = findGradientMonitorButton();
     const satEl = findSaturationControl();
     if (!gfxBtn) return;
 
     demoRunning = true;
     demoShownCount++;
 
-    const rawBefore = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
+    const rawBefore = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '') + ' ' + (gfxBtn.dataset.preset || '')).toUpperCase();
     const prevLabel = rawBefore.includes('VC') || rawBefore.includes('VICE') ? 'VC' : (rawBefore.includes('PS1') ? 'PS1' : 'HD');
     const wasSatChecked = satEl && satEl.type === 'checkbox' ? satEl.checked : null;
+    savedDemoState = { prevLabel, satEl, wasSatChecked };
 
-    // Cambiar específicamente a PS1 (nunca HD ni VC/Vice City)
+    // Activar específicamente PS1 (nunca HD ni VC/Vice City)
     for (let i = 0; i < 4; i++) {
-      const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '')).toUpperCase();
+      const cur = ((gfxBtn.title || '') + ' ' + (gfxBtn.textContent || '') + ' ' + (gfxBtn.dataset.preset || '')).toUpperCase();
       if (cur.includes('PS1')) break;
       gfxBtn.click();
     }
@@ -19717,25 +20223,33 @@ import * as THREE from 'three';
       else if (satEl.tagName === 'BUTTON' && !satEl.classList.contains('active')) satEl.click();
     }
 
-    document.body.classList.add('gluz-ps1-demo-active');
-    gfxBtn.classList.add('gluz-gfx-highlight');
+    // Posicionar el aviso suavemente alineado debajo del botón monitor gradiente
     const nudgeEl = document.getElementById('gluz-gfx-nudge');
-    if (nudgeEl) nudgeEl.classList.add('is-open');
+    const btnRect = gfxBtn.getBoundingClientRect();
+    if (nudgeEl && btnRect.width > 0) {
+      nudgeEl.style.top = Math.round(btnRect.bottom + 10) + 'px';
+      nudgeEl.style.right = Math.max(10, Math.round(window.innerWidth - btnRect.right - 6)) + 'px';
+    }
+
+    requestAnimationFrame(() => {
+      document.body.classList.add('gluz-ps1-demo-active');
+      gfxBtn.classList.add('gluz-gfx-highlight');
+      if (nudgeEl) nudgeEl.classList.add('is-open');
+    });
 
     demoRestoreTimer = setTimeout(() => {
-      endPs1ReminderDemo({ prevLabel, satEl, wasSatChecked });
-    }, 3800);
+      endPs1ReminderDemo(false);
+    }, 4200);
   }
 
   function resetIdleWatcher(e) {
     if (demoRunning) {
-      const gfxBtn = findGradientGfxButton();
-      // Si el usuario toca el botón gradiente durante el demo, se queda con el cambio; si toca otra cosa, se restaura
+      const gfxBtn = findGradientMonitorButton();
       const clickedGfx = e && e.target && gfxBtn && gfxBtn.contains(e.target);
-      endPs1ReminderDemo(clickedGfx ? null : undefined);
+      endPs1ReminderDemo(!!clickedGfx);
     }
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(startPs1ReminderDemo, 7500);
+    idleTimer = setTimeout(startPs1ReminderDemo, 8000);
   }
 
   ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((evt) => {
@@ -19743,7 +20257,6 @@ import * as THREE from 'three';
   });
   resetIdleWatcher();
 
-  // Atajo [V] para alternar video en TV
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.key === 'v' || e.key === 'V') {
@@ -19758,4 +20271,3 @@ import * as THREE from 'three';
 
 
 
-  
