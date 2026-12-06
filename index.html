@@ -5430,7 +5430,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
           channel: `CH ${padded}`,
           genericFilename: `ZCA_${padded}.jpg`,
           thumbUrl: `https://lh3.googleusercontent.com/d/${id}=s512`,
-          displayUrl: item.displayUrl || `https://lh3.googleusercontent.com/d/${id}=s2048`,
+          displayUrl: item.displayUrl || `https://lh3.googleusercontent.com/d/${id}=s1280`,
           altDisplayUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w2048`,
           downloadUrl: item.downloadUrl || `https://lh3.googleusercontent.com/d/${id}=s0`,
           driveDirectUrl: id ? `https://drive.google.com/uc?export=download&id=${id}` : ''
@@ -9433,7 +9433,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
   if (!card) return;
   if (icon && card.contains(icon)) document.body.appendChild(icon);
 
-  const SYN = 0.45, BASE_SONG = 0.085, MAIN_REF = 0.8, IDLE = 6000, MAIN_TITLE = 'ROBOTO';
+  const SYN = 0.45, BASE_SONG = 0.085, MAIN_REF = 0.8, IDLE = 120000, MAIN_TITLE = 'ROBOTO';
   const SECTIONS = [
     { name: 'Intro', bars: 4 },
     { name: 'Groove', bars: 8 },
@@ -9791,7 +9791,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
     }
   };
 
-  const startSynth = (trk, startSec, regen) => {
+  const startSynth = (trk, startSec, regen) => { if (window.__zcaDisableLegacySynth) return;
     const c = ac();
     stopSynth();
     const mA = mainEl();
@@ -10531,13 +10531,13 @@ window.THREE = THREE; /* zca-fix-expose-three */
     if (cur === 'synth' && st && st.dur) return posSec() / st.dur;
     return 0;
   };
-  const paintFill = () => {
+  const paintFill = () => { if (window.__gluzRealAudioInit) return;
     fillEl.style.width = (clamp(fracNow(), 0, 1) * 100).toFixed(2) + '%';
   };
   const raf = () => { paintFill(); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 
-  const render = () => {
+  const render = () => { if (window.__gluzRealAudioInit) return;
     const m = mainEl();
     const q = (sel) => card.querySelector(sel);
     let title = 'Sin pista', kind = '—', meta = 'Toca la pantalla para empezar', playing = false, si = -1, tip = '';
@@ -10659,6 +10659,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
   window.addEventListener('click', (ev) => {
     const t = ev.target;
     if (!t || !t.closest) return;
+    if (window.__gluzRealAudioInit) return; // nuestro reproductor maneja sus botones
     const b = t.closest('#zca-np2 button[data-a]');
     if (!b) return;
     ev.stopImmediatePropagation();
@@ -18483,76 +18484,7 @@ html body #zc33-bub .zca-cookie-btn-mini:hover { transform: rotate(-2deg) scale(
   html body #zc33-bub { animation: none !important; }
 }
 </style>
-<script id="zca-fix-reproductor-compacto-v1">
-(() => {
-  const KEY = 'zca_np_mode_v1';
-  const card = document.getElementById('zca-np2');
-  if (!card) return;
 
-  const titleEl = card.querySelector('[class*="title"], .z77-title') || null;
-  const readTitle = () => (titleEl ? titleEl.textContent.trim() : (card.innerText || '').split('\n').find((l) => l.trim().length > 2) || '').slice(0, 60);
-
-  // Botón X
-  if (!card.querySelector('.zrc-x')) {
-    const x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'zrc-x';
-    x.setAttribute('aria-label', 'Colapsar reproductor');
-    x.textContent = '×';
-    card.appendChild(x);
-  }
-
-  // Pastilla colapsada
-  const pill = document.createElement('div');
-  pill.className = 'zrc-pill';
-  pill.innerHTML = '<span class="zrc-dot"></span><span class="zrc-t"></span>';
-  card.appendChild(pill);
-
-  // Fila compacta (título y tiempo)
-  const row = document.createElement('div');
-  row.className = 'zrc-compact-row';
-  row.style.display = 'none';
-  row.innerHTML = '<span class="zrc-t" style="font:600 11px/1.2 Share Tech Mono,ui-monospace,monospace;color:#e8f5ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"></span>';
-  card.insertBefore(row, card.firstChild);
-
-  const setMode = (mode, persist = true) => {
-    card.classList.toggle('zrc-collapsed', mode === 'collapsed');
-    card.classList.toggle('zrc-compact', mode === 'compact');
-    if (persist) { try { localStorage.setItem(KEY, mode); } catch (_) {} }
-    syncTitle();
-  };
-  const syncTitle = () => {
-    const t = readTitle();
-    pill.querySelector('.zrc-t').textContent = t;
-    row.querySelector('.zrc-t').textContent = t;
-  };
-
-  card.querySelector('.zrc-x').addEventListener('click', (e) => {
-    e.stopPropagation();
-    setMode('collapsed');
-  });
-  pill.addEventListener('click', (e) => { e.stopPropagation(); setMode('full'); });
-  row.addEventListener('click', (e) => { e.stopPropagation(); setMode('full'); });
-
-  // Nueva canción: abre en compacto, no completo
-  let lastTitle = readTitle();
-  setInterval(() => {
-    const t = readTitle();
-    if (t && t !== lastTitle) {
-      lastTitle = t;
-      if (card.classList.contains('zrc-collapsed')) { syncTitle(); return; }
-      setMode('compact', false);
-    } else {
-      syncTitle();
-    }
-  }, 400);
-
-  // Restaura el último modo
-  let saved = 'full';
-  try { saved = localStorage.getItem(KEY) || 'full'; } catch (_) {}
-  setMode(saved, false);
-})();
-</script>
 <style id="zca-np2-3states-css">
   /* 1. Espacio limpio a la derecha del género en vista normal para _ y × */
   #zca-np2 .z77-top {
@@ -18749,6 +18681,76 @@ html body #zc33-bub .zca-cookie-btn-mini:hover { transform: rotate(-2deg) scale(
   }
 </style>
 
+<script id="zca-fix-reproductor-compacto-v1">
+(() => {
+  const KEY = 'zca_np_mode_v1';
+  const card = document.getElementById('zca-np2');
+  if (!card) return;
+
+  const titleEl = card.querySelector('[class*="title"], .z77-title') || null;
+  const readTitle = () => (titleEl ? titleEl.textContent.trim() : (card.innerText || '').split('\n').find((l) => l.trim().length > 2) || '').slice(0, 60);
+
+  // Botón X
+  if (!card.querySelector('.zrc-x')) {
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'zrc-x';
+    x.setAttribute('aria-label', 'Colapsar reproductor');
+    x.textContent = '×';
+    card.appendChild(x);
+  }
+
+  // Pastilla colapsada
+  const pill = document.createElement('div');
+  pill.className = 'zrc-pill';
+  pill.innerHTML = '<span class="zrc-dot"></span><span class="zrc-t"></span>';
+  card.appendChild(pill);
+
+  // Fila compacta (título y tiempo)
+  const row = document.createElement('div');
+  row.className = 'zrc-compact-row';
+  row.style.display = 'none';
+  row.innerHTML = '<span class="zrc-t" style="font:600 11px/1.2 Share Tech Mono,ui-monospace,monospace;color:#e8f5ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"></span>';
+  card.insertBefore(row, card.firstChild);
+
+  const setMode = (mode, persist = true) => {
+    card.classList.toggle('zrc-collapsed', mode === 'collapsed');
+    card.classList.toggle('zrc-compact', mode === 'compact');
+    if (persist) { try { localStorage.setItem(KEY, mode); } catch (_) {} }
+    syncTitle();
+  };
+  const syncTitle = () => {
+    const t = readTitle();
+    const pt = pill.querySelector('.zrc-t'); if (pt) pt.textContent = t;
+    const rt = row.querySelector('.zrc-t'); if (rt) rt.textContent = t;
+  };
+
+  card.querySelector('.zrc-x').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMode('collapsed');
+  });
+  pill.addEventListener('click', (e) => { e.stopPropagation(); setMode('full'); });
+  row.addEventListener('click', (e) => { e.stopPropagation(); setMode('full'); });
+
+  // Nueva canción: abre en compacto, no completo
+  let lastTitle = readTitle();
+  setInterval(() => {
+    const t = readTitle();
+    if (t && t !== lastTitle) {
+      lastTitle = t;
+      if (card.classList.contains('zrc-collapsed')) { syncTitle(); return; }
+      setMode('compact', false);
+    } else {
+      syncTitle();
+    }
+  }, 400);
+
+  // Restaura el último modo
+  let saved = 'full';
+  try { saved = localStorage.getItem(KEY) || 'full'; } catch (_) {}
+  setMode(saved, false);
+})();
+</script>
 <script id="zca-np2-3states-js">
 (() => {
   const card = document.getElementById('zca-np2');
@@ -21737,8 +21739,494 @@ import * as THREE from 'three';
 })();
 </script>
 <!-- GLUZ_MASTER_V101_END -->
+<script id="gluz-real-audio-player-v8">
+(() => {
+  if (window.__gluzRealAudioInit) return;
+  window.__gluzRealAudioInit = true;
+
+  const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwkDdXwmcYiwd4s3qxeVgWfTfAUu4Q5AttI3p-Ts2lqTu8sJv1WoSg7cfUN0wAqXQukew/exec';
+  const CHUNK = 6 * 1024 * 1024;
+  const PRELOAD_CONCURRENCY = 2;
+
+  const GLUZ_TRACKS = [
+    { id: '1pOsNMw3CGbIB0Zte4DUuJbgb2Nyn87TB', title: 'RAMÉ (rabbys MVP selection)', meta: 'G-LUZ • MVP SELECTION • MP3' },
+    { id: '1GMsTGq5m478xH4HF_dIk3ZBjCwwX5M0t', title: 'INTENCIONES',                 meta: 'G-LUZ • TRACK 02 • MP3' },
+    { id: '1XTyL_ie0noYLA7Nw70hsQBYRt_pOGzq_', title: '5 MIN',                       meta: 'G-LUZ • TRACK 03 • MP3' },
+    { id: '11TsOdeWuk7fO5hWICNZr4xqHQICRge3R', title: 'BLONES',                      meta: 'G-LUZ • TRACK 04 • MP3' },
+    { id: '1HQeTB2xgboQPOiD_FMngNuqBJSZuNU3-', title: 'CANT HIDE IT',                meta: 'G-LUZ • TRACK 05 • MP3' },
+    { id: '1BDAgm3bZwqaXYNwwNWKq7-q07jir-L0k', title: 'CUÁNTO',                      meta: 'G-LUZ • TRACK 06 • MP3' },
+    { id: '1yB5YVrmd0FWknHuhsVhaOIVCMXEhR9PJ', title: 'DURA',                        meta: 'G-LUZ • TRACK 07 • MP3' },
+    { id: '1xU-Ric-a35vL1r2H0esmrBtq8wxE3sGq', title: 'HENNESY',                     meta: 'G-LUZ • TRACK 08 • MP3' },
+    { id: '1OB0nmAOCyi1mghcVlgkbtQEwTQF1i85L', title: 'INTERLUDE',                   meta: 'G-LUZ • TRACK 09 • MP3' },
+    { id: '1MjyE4YlB8ZzkXkUXmNruFMBbmd-yvbGt', title: 'LQNTD, PT.2',                 meta: 'G-LUZ • TRACK 10 • MP3' },
+    { id: '1NAlDsxkm6pxfCBTkYAxgUoOD0gVJUNCw', title: 'PLAYITA',                     meta: 'G-LUZ • TRACK 11 • MP3' },
+    { id: '1CUxpgHS70aEXeIhp-9QAKgn3Gy_37pEa', title: 'ARMANI',                      meta: 'G-LUZ • TRACK 12 • MP3' }
+  ];
+
+  window.__zcaDisableLegacySynth = true;
+
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.volume = 0.85;
+
+  const blobCache = new Map();    // trackId -> blob URL (lista para reproducir)
+  const loadPromises = new Map(); // trackId -> promesa de descarga en curso
+  const progress = new Map();     // trackId -> porcentaje de descarga
+  let currentIdx = 0;
+  let loadedId = null;            // id de la rola cargada en el <audio>
+  let wantPlay = false;           // el usuario quiere sonar (aunque aún esté bajando)
+  let shuffleOn = false;
+  let statusText = 'LISTO • DALE PLAY';
+  let listEl = null;
+
+  const b64ToUint8 = (raw) => {
+    let clean = raw.replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = clean.length % 4;
+    if (pad === 2) clean += '=='; else if (pad === 3) clean += '='; else if (pad === 1) clean = clean.slice(0, -1);
+    const bin = atob(clean);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+
+  const fmtTime = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    return Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+  };
+
+  const getCard = () => document.getElementById('zca-np2');
+  const setIfChanged = (el, prop, val) => { if (el[prop] !== val) el[prop] = val; };
+
+  // ---------- Descarga (con deduplicado y caché) ----------
+  const getTrackUrl = (trk) => {
+    if (blobCache.has(trk.id)) return Promise.resolve(blobCache.get(trk.id));
+    if (loadPromises.has(trk.id)) return loadPromises.get(trk.id);
+
+    const p = (async () => {
+      const parts = [];
+      let offset = 0, total = 0, mime = 'audio/mpeg';
+      while (true) {
+        const url = GAS_ENDPOINT + '?action=audio&id=' + encodeURIComponent(trk.id) +
+                    '&offset=' + offset + '&length=' + CHUNK;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'GAS');
+        if (data.mimeType) mime = data.mimeType;
+        total = data.totalBytes || 0;
+        if (data.base64) parts.push(b64ToUint8(data.base64));
+        offset += data.length || 0;
+        if (total > 0) { progress.set(trk.id, Math.min(99, Math.round((offset / total) * 100))); updateLCD(); }
+        if (data.done || !data.length || offset >= total) break;
+      }
+      const u = URL.createObjectURL(new Blob(parts, { type: mime }));
+      blobCache.set(trk.id, u);
+      progress.delete(trk.id);
+      return u;
+    })().finally(() => loadPromises.delete(trk.id));
+
+    loadPromises.set(trk.id, p);
+    return p;
+  };
+
+  // Precarga todas las rolas en segundo plano, de 2 en 2
+  const preloadAll = async () => {
+    const queue = GLUZ_TRACKS.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const trk = queue.shift();
+        try { await getTrackUrl(trk); } catch (err) { console.warn('[gluz-audio] precarga falló:', trk.title, err); }
+        updateLCD();
+      }
+    };
+    await Promise.all(Array.from({ length: PRELOAD_CONCURRENCY }, worker));
+  };
+
+  // ---------- Reproducción ----------
+  const showCard = () => { if (typeof window.__zcaNpShow === 'function') window.__zcaNpShow(); };
+  const play = () => {
+    showCard();
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch((err) => {
+        statusText = err && err.name === 'NotAllowedError' ? 'TOCA PLAY OTRA VEZ' : 'PLAY: ' + (err && err.name ? err.name : '?');
+        updateLCD();
+      });
+    }
+  };
+
+  const markActive = () => {
+    if (!listEl) return;
+    listEl.querySelectorAll('.z81-item').forEach((el, i) => el.classList.toggle('on', i === currentIdx));
+  };
+
+  // Prepara la rola actual y, si el usuario ya pidió play, suena al terminar de cargar
+  const prepareCurrent = async () => {
+    const myIdx = currentIdx;
+    const trk = GLUZ_TRACKS[myIdx];
+    if (loadedId === trk.id) {
+      if (wantPlay) play();
+      return;
+    }
+    statusText = 'CARGANDO...';
+    updateLCD();
+    try {
+      const url = await getTrackUrl(trk);
+      if (myIdx !== currentIdx) return;     // el usuario ya se movió a otra rola
+      audio.src = url;
+      audio.load();
+      loadedId = trk.id;
+      if (wantPlay) play();
+      else { statusText = 'LISTO • DALE PLAY'; updateLCD(); }
+    } catch (err) {
+      if (myIdx !== currentIdx) return;
+      console.error('[gluz-audio]', err);
+      wantPlay = false;
+      statusText = 'ERR: ' + String(err.message || err).slice(0, 24);
+      updateLCD();
+    }
+  };
+
+  const loadTrack = (idx, autoplay = true) => {
+    currentIdx = ((idx % GLUZ_TRACKS.length) + GLUZ_TRACKS.length) % GLUZ_TRACKS.length;
+    if (loadedId !== GLUZ_TRACKS[currentIdx].id) {
+      audio.pause();
+      loadedId = null;
+    }
+    wantPlay = autoplay;
+    markActive();
+    if (!autoplay && !blobCache.has(GLUZ_TRACKS[currentIdx].id)) {
+      statusText = 'LISTO • DALE PLAY';
+      updateLCD();
+      return;
+    }
+    prepareCurrent();
+  };
+
+  const randomOther = () => {
+    if (GLUZ_TRACKS.length < 2) return currentIdx;
+    let r;
+    do { r = Math.floor(Math.random() * GLUZ_TRACKS.length); } while (r === currentIdx);
+    return r;
+  };
+  const nextIndex = () => shuffleOn ? randomOther() : currentIdx + 1;
+  const prevIndex = () => shuffleOn ? randomOther() : currentIdx - 1;
+
+  // ---------- Eventos del <audio> ----------
+  audio.addEventListener('playing', () => { statusText = 'SONANDO'; wantPlay = true; showCard(); updateLCD(); });
+  audio.addEventListener('waiting', () => { statusText = 'BUFFERING...'; updateLCD(); });
+  audio.addEventListener('pause', () => {
+    if (!audio.ended) { statusText = 'PAUSA'; updateLCD(); }
+  });
+  audio.addEventListener('ended', () => loadTrack(nextIndex(), true));
+  audio.addEventListener('error', () => {
+    if (!loadedId) return;
+    const e = audio.error;
+    console.error('[gluz-audio] media error', e && e.code, e && e.message);
+    statusText = 'ERR MEDIA ' + (e ? e.code : '?');
+    updateLCD();
+  });
+
+  // ---------- Pantalla ----------
+  const ensureShuffleBtn = (card) => {
+    let sb = card.querySelector('button[data-a="shuffle"]');
+    if (!sb) {
+      const keys = card.querySelector('.z77-keys');
+      if (!keys) return;
+      sb = document.createElement('button');
+      sb.type = 'button';
+      sb.dataset.a = 'shuffle';
+      sb.title = 'Aleatorio';
+      sb.textContent = '⇄';
+      keys.appendChild(sb);
+    }
+    setIfChanged(sb.style, 'color', shuffleOn ? '#7dff6a' : '');
+  };
+
+  const updateLCD = () => {
+    const card = getCard();
+    if (!card) return;
+    const trk = GLUZ_TRACKS[currentIdx];
+    const isLoaded = loadedId === trk.id;
+    const cur = isLoaded ? (audio.currentTime || 0) : 0;
+    const dur = (isLoaded && Number.isFinite(audio.duration)) ? audio.duration : NaN;
+
+    let status = statusText;
+    if (!isLoaded && progress.has(trk.id)) status = 'CARGANDO ' + progress.get(trk.id) + '%';
+    if (!isLoaded && !progress.has(trk.id) && blobCache.has(trk.id) && !wantPlay) status = 'LISTO • DALE PLAY';
+
+    card.querySelectorAll('.z77-title, .zca-pill-title').forEach((el) => setIfChanged(el, 'textContent', trk.title));
+
+    const kindEl = card.querySelector('.z77-kind');
+    if (kindEl) {
+      setIfChanged(kindEl, 'textContent', 'G-LUZ ' + String(currentIdx + 1).padStart(2, '0') + '/' + GLUZ_TRACKS.length);
+      setIfChanged(kindEl, 'title', 'Precargadas: ' + blobCache.size + '/' + GLUZ_TRACKS.length);
+    }
+
+    const metaEl = card.querySelector('.z77-meta');
+    if (metaEl) {
+      setIfChanged(metaEl, 'textContent',
+        fmtTime(cur) + ' / ' + (Number.isFinite(dur) ? fmtTime(dur) : '--:--') + ' • ' + status);
+    }
+
+    const fillEl = card.querySelector('.z77-fill');
+    if (fillEl) {
+      const pct = (Number.isFinite(dur) && dur > 0) ? Math.min(100, (cur / dur) * 100) : 0;
+      setIfChanged(fillEl.style, 'width', pct.toFixed(2) + '%');
+    }
+
+    card.querySelectorAll('button[data-a="play"], .zca-pill-play').forEach((btn) => {
+      if (btn.querySelector('svg')) return;
+      setIfChanged(btn, 'textContent', (!audio.paused || wantPlay) ? '❚❚' : '▶');
+    });
+
+    ensureShuffleBtn(card);
+    ensureShareBtn(card);
+    card.classList.toggle('zca-eq-active', !audio.paused);
+  };
+
+  // ---------- Compartir (reutiliza el modal que ya tiene el sitio) ----------
+  const ensureShareBtn = (card) => {
+    // El 🎵 (melodía synth) ya no aplica aquí: se convierte en botón de compartir
+    card.querySelectorAll('button[data-a="melody"]').forEach((b) => {
+      b.dataset.a = 'share';
+      b.title = 'Compartir';
+      b.setAttribute('aria-label', 'Compartir');
+      if (b.textContent !== '↗') b.textContent = '↗';
+    });
+  };
+
+  const openShare = () => {
+    const trk = GLUZ_TRACKS[currentIdx];
+    const page = location.href.split('#')[0];
+    const msg = 'Estoy escuchando ' + trk.title + ' desde la página de Cuarto Oscuro G-luz';
+    const modal = document.getElementById('gluz-share-modal');
+    if (!modal) return;
+    const p = modal.querySelector('p');
+    if (p) p.textContent = msg + '. Escúchala aquí: ' + page;
+    const wa = document.getElementById('link-share-wa');
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg + ' ' + page);
+    modal.classList.add('is-open');
+  };
+
+  // ---------- Controles ----------
+  const handleAction = (a) => {
+    if (a === 'play') {
+      if (!audio.paused) { wantPlay = false; audio.pause(); return; }
+      if (loadedId === GLUZ_TRACKS[currentIdx].id) { wantPlay = true; play(); return; }
+      if (wantPlay) { wantPlay = false; statusText = 'LISTO • DALE PLAY'; return; } // cancela si ya estaba cargando
+      loadTrack(currentIdx, true);
+    } else if (a === 'next') {
+      loadTrack(nextIndex(), true);
+    } else if (a === 'prev') {
+      if (audio.currentTime > 4 && loadedId === GLUZ_TRACKS[currentIdx].id) audio.currentTime = 0;
+      else loadTrack(prevIndex(), true);
+    } else if (a === 'share') {
+      openShare();
+    } else if (a === 'shuffle') {
+      shuffleOn = !shuffleOn;
+      statusText = shuffleOn ? 'ALEATORIO ON' : 'ALEATORIO OFF';
+    }
+  };
+
+  // Un solo listener en fase de captura de window: no depende de qué bloque ya esté escuchando
+  window.addEventListener('click', (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+
+    const btn = t.closest('#zca-np2 button[data-a="play"], #zca-np2 button[data-a="next"], #zca-np2 button[data-a="prev"], #zca-np2 button[data-a="shuffle"], #zca-np2 button[data-a="share"], #zca-np2 button[data-a="melody"], #zca-np2 .zca-pill-play');
+    if (btn) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      handleAction(btn.dataset.a || 'play');
+      updateLCD();
+      return;
+    }
+
+    if (t.closest('#zca-np2 .z77-kind') && listEl) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      listEl.hidden = !listEl.hidden;
+      return;
+    }
+
+    const bar = t.closest('#zca-np2 .z77-bar');
+    if (bar) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (loadedId === GLUZ_TRACKS[currentIdx].id && Number.isFinite(audio.duration)) {
+        const rect = bar.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+        audio.currentTime = ratio * audio.duration;
+        updateLCD();
+      }
+    }
+  }, true);
+
+  // ---------- Primer toque en el sitio: arranca la primera rola ----------
+  let firstGestureDone = false;
+  window.addEventListener('pointerdown', () => {
+    if (firstGestureDone) return;
+    firstGestureDone = true;
+    if (loadedId || wantPlay) return;
+    loadTrack(0, true);
+  }, { capture: true, once: true, passive: true });
+
+  // ---------- DIAGNOSTICO (logs en consola) ----------
+  window.gluzDiag = () => {
+    const card = getCard();
+    if (!card) { console.log('[gluz-diag] NO existe #zca-np2'); return; }
+    const cs = getComputedStyle(card);
+    console.log('[gluz-diag] card class:', card.className);
+    console.log('[gluz-diag] card display/opacity/pointer-events:', cs.display, cs.opacity, cs.pointerEvents);
+    console.log('[gluz-diag] card rect:', JSON.stringify(card.getBoundingClientRect()));
+    ['play', 'next', 'prev', 'shuffle', 'share'].forEach((a) => {
+      const b = card.querySelector('button[data-a="' + a + '"]');
+      if (!b) { console.log('[gluz-diag]', a, 'NO existe'); return; }
+      const r = b.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const isMine = !!(top && top.closest && top.closest('button[data-a="' + a + '"]') === b);
+      console.log('[gluz-diag]', a, 'rect=' + Math.round(r.width) + 'x' + Math.round(r.height),
+        'pe=' + getComputedStyle(b).pointerEvents,
+        'encima=' + (top ? top.tagName + ' ' + (typeof top.className === 'string' ? top.className : '') : 'null'),
+        'es_el_boton=' + isMine);
+    });
+    console.log('[gluz-diag] estado: loadedId=' + loadedId + ' wantPlay=' + wantPlay + ' paused=' + audio.paused + ' src=' + (audio.src || '').slice(0, 40) + ' cache=' + blobCache.size);
+  };
+  window.addEventListener('click', (ev) => {
+    const card = getCard();
+    if (!card || !card.contains(ev.target)) return;
+    const b = ev.target.closest && ev.target.closest('button');
+    console.log('[gluz-diag click] target=' + ev.target.tagName + ' data-a=' + (b && b.dataset ? b.dataset.a : '-') + ' estado paused=' + audio.paused);
+  }, false);
+  setTimeout(() => { console.log('[gluz-diag] listo. Escribe gluzDiag() en la consola.'); window.gluzDiag(); }, 4000);
+
+  setInterval(updateLCD, 250);
+
+  // ---------- Arranque ----------
+  const boot = setInterval(() => {
+    const card = getCard();
+    if (!card || card.dataset.gluzV8 === '1') return;
+    card.dataset.gluzV8 = '1';
+
+    listEl = card.querySelector('.z81-list');
+    if (listEl) {
+      listEl.innerHTML = '';
+      GLUZ_TRACKS.forEach((trk, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'z81-item' + (i === 0 ? ' on' : '');
+        btn.innerHTML = '<span class="z81-n">' + String(i + 1).padStart(2, '0') + '</span><span class="z81-t">' + trk.title + '</span><span class="z81-m">' + trk.meta + '</span>';
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          listEl.hidden = true;
+          loadTrack(i, true);
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    const volIn = card.querySelector('.z77-vol input[type="range"]');
+    if (volIn) {
+      audio.volume = Math.min(1, Math.max(0, Number(volIn.value || 85) / 100));
+      volIn.addEventListener('input', (ev) => {
+        ev.stopImmediatePropagation();
+        audio.volume = Math.min(1, Math.max(0, Number(volIn.value) / 100));
+      }, true);
+    }
+
+    currentIdx = 0;
+    statusText = 'PRECARGANDO...';
+    updateLCD();
+    preloadAll();
+    clearInterval(boot);
+  }, 250);
+})();
+</script>
+<script id="gluz-share-wire-v1">
+(() => {
+  const modal = document.getElementById('gluz-share-modal');
+  if (!modal || modal.dataset.wired === '1') return;
+  modal.dataset.wired = '1';
+
+  const close = () => modal.classList.remove('is-open');
+  const pageUrl = () => location.href.split('#')[0];
+  const shareText = () => {
+    const p = modal.querySelector('p');
+    return p ? p.textContent.trim() : 'Cuarto Oscuro G-luz';
+  };
+
+  // Copia aunque el navegador no tenga la API moderna (p. ej. abriendo el HTML desde archivo)
+  const legacyCopy = (txt) => {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return ok;
+  };
+  const copyText = (txt) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(txt).then(() => true, () => legacyCopy(txt));
+    }
+    return Promise.resolve(legacyCopy(txt));
+  };
+  const flash = (btn, msg) => {
+    const sp = btn.querySelector('span') || btn;
+    const old = sp.textContent;
+    sp.textContent = msg;
+    setTimeout(() => { sp.textContent = old; }, 1600);
+  };
+
+  const xBtn = document.getElementById('btn-close-share-modal');
+  if (xBtn) xBtn.addEventListener('click', (e) => { e.preventDefault(); close(); }, true);
+
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
+  });
+
+  const copyBtn = document.getElementById('btn-share-copy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      copyText(pageUrl()).then((ok) => flash(copyBtn, ok ? '✓ ENLACE COPIADO' : 'NO SE PUDO COPIAR'));
+    }, true);
+  }
+
+  const nativeBtn = document.getElementById('btn-share-native');
+  if (nativeBtn) {
+    nativeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const text = shareText();
+      const url = pageUrl();
+      // En archivo local (file://) el menú nativo de compartir puede tumbar la pestaña: se copia en su lugar
+      let nativeOk = false;
+      try { nativeOk = !!navigator.share && location.protocol !== 'file:'; } catch (_) {}
+      if (nativeOk) {
+        try {
+          navigator.share({ title: 'Cuarto Oscuro G-luz', text: text, url: url }).catch((err) => {
+            if (err && err.name !== 'AbortError') copyText(text + ' ' + url);
+          });
+        } catch (_) {
+          copyText(text + ' ' + url).then((ok) => flash(nativeBtn, ok ? '✓ TEXTO COPIADO' : 'NO SE PUDO COPIAR'));
+        }
+      } else {
+        copyText(text + ' ' + url).then((ok) => flash(nativeBtn, ok ? '✓ TEXTO COPIADO' : 'NO SE PUDO COPIAR'));
+      }
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
+
+
 
 
 
