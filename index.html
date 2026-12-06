@@ -2966,7 +2966,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
   </div>
   <div class="fixed bottom-2.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94vw] max-w-[680px] text-center">
     <p id="gta-subtitle" class="font-oswald text-xs sm:text-base font-medium tracking-wide text-[#f5f6fa] gta-stroke px-2 py-0.5">
-      Bienvenido a tu galería <span class="text-[#00f5d4]">ZCA</span>. Usa <span class="text-[#f9ca24]">[◀ / ▶]</span> para cambiar de foto, haz clic en la <span class="text-[#00f5d4]">TV</span> para acercar o toca el <span class="text-[#f9ca24]">teléfono amarillo</span>.
+      Bienvenido a tu galería <span class="text-[#00f5d4]">G-LUZ</span>. Usa <span class="text-[#f9ca24]">[◀ / ▶]</span> para cambiar de foto, haz clic en la <span class="text-[#00f5d4]">TV</span> para acercar o toca el <span class="text-[#f9ca24]">teléfono amarillo</span>.
     </p>
   </div>
 
@@ -3025,7 +3025,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
           <!-- Mini visor de archivo LCD -->
           <div class="flex items-center justify-between text-[10px] font-bold pt-0.5">
             <span>DIRECTORIO // ARCHIVO</span>
-            <span id="selected-post-label">ZCA_01.JPG</span>
+            <span id="selected-post-label">G-LUZ_01.JPG</span>
           </div>
           <img id="phone-visor" alt="" class="w-full aspect-[4/3] object-cover border-2 border-[#0d1f11] bg-[#151926]" /> <!-- zca-fix-phone-visor-v1 -->
           <div id="ig-mini-feed" class="grid grid-cols-3 gap-1 max-h-[145px] overflow-y-auto retro-scroll pr-0.5 bg-[#7aa35b] p-1 border border-[#0d1f11]/30"></div>
@@ -3072,7 +3072,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
       <div>
         <div class="text-xs tracking-[0.2em] text-[#f9ca24] font-bold uppercase">EL ASTRO // ENTREGA FOTOGRÁFICA DIGITAL</div>
         <h2 id="pause-menu-heading" class="font-bebas text-4xl sm:text-5xl tracking-wider text-white gta-stroke leading-none">
-          GALERÍA DE ENTREGA — ZCA
+          GALERÍA DE ENTREGA — G-LUZ
         </h2>
       </div>
 
@@ -3147,7 +3147,7 @@ html body #zc33-bub:not(.on):not(.zca-force-open) { display: none !important; }
           </p>
           <div class="bg-black/60 border border-white/20 p-3 flex items-center justify-between">
             <div>
-              <div id="memcard-active-name" class="font-bebas text-2xl text-white">ZCA_01.JPG</div>
+              <div id="memcard-active-name" class="font-bebas text-2xl text-white">G-LUZ_01.JPG</div>
               <div id="memcard-active-size" class="text-xs text-[#00f5d4]">ARCHIVO MAESTRO</div>
             </div>
             <button id="btn-memcard-export" class="gta-btn px-4 py-2.5 text-sm font-bold !border-[#f9ca24] !text-[#f9ca24] hover:!bg-[#f9ca24] hover:!text-black">
@@ -5193,8 +5193,8 @@ window.THREE = THREE; /* zca-fix-expose-three */
         // zca-fix-tv-super-vc-size
         {
           const cc = window.__ZCA_CLIENT_CONFIG || {};
-          const name = String(cc.clientName || 'ZCA');
-          const tag = String(cc.projectTag || 'ZCA // ARCHIVE');
+          const name = String(cc.clientName || 'G-LUZ');
+          const tag = String(cc.projectTag || 'G-LUZ // ARCHIVE');
           const bx = 40, by = 556;
           const t = now / 1000;
           const flick = (Math.sin(t * 37) > 0.993) ? 0.35 : 1;
@@ -5428,7 +5428,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
           id,
           size: item.size || 'RAW HQ',
           channel: `CH ${padded}`,
-          genericFilename: `ZCA_${padded}.jpg`,
+          genericFilename: `G-LUZ_${padded}.jpg`,
           thumbUrl: `https://lh3.googleusercontent.com/d/${id}=s512`,
           displayUrl: item.displayUrl || `https://lh3.googleusercontent.com/d/${id}=s1280`,
           altDisplayUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w2048`,
@@ -6272,7 +6272,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
           ctx.fillStyle = '#2d3436';
           ctx.font = 'bold 15px monospace';
           ctx.fillText('NO APAGAR', 10, 40);
-          ctx.fillText('// ZCA', 10, 66);
+          ctx.fillText('// G-LUZ', 10, 66);
         }, 64, 10);
         const stickyNote = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09), new THREE.MeshBasicMaterial({ map: noteTex }));
         stickyNote.rotation.x = -Math.PI / 2;
@@ -6480,12 +6480,12 @@ window.THREE = THREE; /* zca-fix-expose-three */
     cx.fillStyle = '#8fb56a'; cx.fillRect(0, 0, 128, 96);
     cx.fillStyle = '#0d1f11'; cx.fillRect(0, 0, 128, 12);
     cx.fillStyle = '#e8f5d8'; cx.font = 'bold 14px monospace'; cx.fillText('CARRETE', 6, 30);
-    cx.font = '8px monospace'; cx.fillStyle = '#1d2a16'; cx.fillText('16 TOMAS - ZCA', 6, 42);
+    cx.font = '8px monospace'; cx.fillStyle = '#1d2a16'; cx.fillText('16 TOMAS - G-LUZ', 6, 42);
     cx.fillStyle = '#c4dc9e'; cx.fillRect(6, 50, 116, 30);
     cx.fillStyle = '#0d1f11'; cx.fillRect(6, 50, 116, 3); cx.fillRect(6, 77, 116, 3);
     cx.fillStyle = '#1d2a16'; cx.font = 'bold 10px monospace'; cx.fillText('FOTO 01/16', 14, 68);
     cx.fillStyle = '#0d1f11'; cx.fillRect(0, 86, 128, 10);
-    cx.fillStyle = '#98c775'; cx.font = '7px monospace'; cx.fillText('RAW  ZCA_01.JPG', 6, 94);
+    cx.fillStyle = '#98c775'; cx.font = '7px monospace'; cx.fillText('RAW  G-LUZ_01.JPG', 6, 94);
     const tex = new THREE.CanvasTexture(cv);
   // zca-fix-phone-screen-v9: pantalla 3D que cambia con la foto activa
   window.__zcaDrawPhone = function (item, idx, total) {
@@ -6495,7 +6495,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
     cx.fillStyle = '#8fb56a'; cx.fillRect(0, 0, 128, 96);
     cx.fillStyle = '#0d1f11'; cx.fillRect(0, 0, 128, 12);
     cx.fillStyle = '#e8f5d8'; cx.font = 'bold 13px monospace'; cx.fillText('CARRETE', 6, 30);
-    cx.font = '8px monospace'; cx.fillStyle = '#1d2a16'; cx.fillText('16 TOMAS - ZCA', 6, 42);
+    cx.font = '8px monospace'; cx.fillStyle = '#1d2a16'; cx.fillText('16 TOMAS - G-LUZ', 6, 42);
     cx.fillStyle = '#c4dc9e'; cx.fillRect(6, 50, 116, 30);
     cx.fillStyle = '#0d1f11'; cx.fillRect(6, 50, 116, 3); cx.fillRect(6, 77, 116, 3);
     cx.fillStyle = '#1d2a16'; cx.font = 'bold 10px monospace';
@@ -6503,7 +6503,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
     cx.fillStyle = '#7aa35b'; cx.fillRect(6, 74, Math.max(2, 116 * (n / t)), 2);
     cx.fillStyle = '#0d1f11'; cx.fillRect(0, 86, 128, 10);
     cx.fillStyle = '#98c775'; cx.font = '7px monospace';
-    cx.fillText((item && item.genericFilename ? item.genericFilename : 'ZCA_01.JPG') + '  ' + (item && item.size ? item.size : ''), 6, 94);
+    cx.fillText((item && item.genericFilename ? item.genericFilename : 'G-LUZ_01.JPG') + '  ' + (item && item.size ? item.size : ''), 6, 94);
     tex.needsUpdate = true;
   };
   window.__zcaDrawPhone(null, 0, 16);
@@ -8683,7 +8683,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
         pos = Math.min(Math.max(0, cur.ctx.currentTime - cur.start), cur.total);
         tot = cur.total; title = cur.name;
         playing = cur.ctx.state === 'running';
-        sub = (playing ? 'SÍNTESIS · ZCA' : 'EN PAUSA') + ' · ' + fmt(pos) + '/' + fmt(tot);
+        sub = (playing ? 'SÍNTESIS · G-LUZ' : 'EN PAUSA') + ' · ' + fmt(pos) + '/' + fmt(tot);
       } else if (cur && k === 'idle') {
         title = cur.name; sub = 'TERMINADA';
       } else if (m) {
@@ -11183,8 +11183,8 @@ window.THREE = THREE; /* zca-fix-expose-three */
 
   // Configuración central única: cambia cliente/proyecto para TV CRT + póster y tono del gato
   window.__ZCA_CLIENT_CONFIG = {
-    clientName: 'ZCA',
-    projectTag: 'ZCA // ARCHIVE',
+    clientName: 'G-LUZ',
+    projectTag: 'G-LUZ // ARCHIVE',
     catTone: 'estudio_tranquilo' // 'estudio_tranquilo' | 'gta_calle' | 'produccion'
   };
 
@@ -11225,7 +11225,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...favs])); } catch (_) {} };
   const pad = (n) => String(n).padStart(2, '0');
-  const fileName = (idx) => 'ZCA_' + pad(idx + 1) + '.JPG';
+  const fileName = (idx) => 'G-LUZ_' + pad(idx + 1) + '.JPG';
   const cards = () => Array.from(grid.children).filter((c) => c.querySelector('[data-jump]'));
   const idxOf = (card) => parseInt(card.querySelector('[data-jump]').dataset.jump, 10);
   const barBtns = () => Array.from(bar.querySelectorAll(':scope > button'));
@@ -11349,7 +11349,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
   const IDLE_MS = 20000;
   const BRIGHT = 'brightness(1.22) saturate(1.12) contrast(1.05)';
   const pad = (n) => String(n).padStart(2, '0');
-  const fname = (i) => 'ZCA_' + pad(i + 1) + '.JPG';
+  const fname = (i) => 'G-LUZ_' + pad(i + 1) + '.JPG';
   const readFavs = () => {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]').map(Number).sort((a, b) => a - b); }
     catch (_) { return []; }
@@ -11587,7 +11587,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
     const myGen = ++gen;
     starting = true;
     manual = kind === 'fav';
-    headLabel = kind === 'fav' ? 'PASE · FAVORITAS' : 'COLECCIÓN · ZCA';
+    headLabel = kind === 'fav' ? 'PASE · FAVORITAS' : 'COLECCIÓN · G-LUZ';
     activeKey = list.join(',');
     setTemp(kind === 'fav' ? 'CARGANDO FAVORITAS…' : 'CARGANDO COLECCIÓN…');
 
@@ -12079,8 +12079,8 @@ window.THREE = THREE; /* zca-fix-expose-three */
   ov.innerHTML =
     '<div class="zc-box" role="dialog" aria-label="Carrusel de fotos">' +
       '<div class="zc-head">' +
-        '<div class="zc-av">ZCA</div>' +
-        '<div class="zc-hname">@pincherabby<small>Las fotos de ZCA</small></div>' +
+        '<div class="zc-av">G-LUZ</div>' +
+        '<div class="zc-hname">@pincherabby<small>Las fotos de G-LUZ</small></div>' +
         '<a class="zc-follow" href="https://www.instagram.com/pincherabby/" target="_blank" rel="noopener noreferrer">SEGUIR</a>' +
       '</div>' +
       '<div class="zc-stage"><img alt=""><div class="zc-badge"></div><button type="button" class="zc-fav" data-f="1" aria-label="Favorita">☆</button></div>' +
@@ -12262,8 +12262,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
     ['zc4-b zc4-next', '›', 'Siguiente', function () { ov.querySelector('[data-d="1"]').click(); }],
     ['zc4-b zc4-fav', '★', 'Favorita', function () { ov.querySelector('.zc-fav').click(); }],
     ['zc4-b zc4-raw', '↓', 'Descargar RAW', function () {
-      var d = document.getElementById('btn-download-selected-post');
-      if (d) d.click();
+      if (!(window.__gluzRawCurrent && window.__gluzRawCurrent())) { var d = document.getElementById('btn-download-selected-post'); if (d) d.click(); }
     }],
     ['zc4-b zc4-tv', '▣', 'Ver en TV', function () {
       ov.hidden = true; setOpen(false);
@@ -12525,8 +12524,7 @@ window.THREE = THREE; /* zca-fix-expose-three */
       var bTv = ov.querySelector('[data-x="1"]');
       if (bTv) bTv.click();
     } else if (act === 'raw') {
-      var bRaw = document.getElementById('btn-download-selected-post');
-      if (bRaw) bRaw.click();
+      if (!(window.__gluzRawCurrent && window.__gluzRawCurrent())) { var bRaw = document.getElementById('btn-download-selected-post'); if (bRaw) bRaw.click(); }
     }
     setTimeout(syncFav, 0);
   });
@@ -14472,6 +14470,20 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
     ctx.restore();
   }
 
+  // Firma del marco: "G-LUZ × EL ASTRO" en tinta manuscrita (reemplaza el antiguo "ZCA × RABBY")
+  function drawGluzSignature(ctx, W, H, inkColor) {
+    ctx.save();
+    ctx.translate(W * 0.56, H * 0.902);
+    ctx.rotate(-3.6 * Math.PI / 180);
+    ctx.fillStyle = inkColor;
+    ctx.globalAlpha = 0.92;
+    ctx.font = '600 ' + Math.round(W * 0.046) + 'px "Caveat", "Segoe Print", "Comic Sans MS", cursive';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('G-LUZ × EL ASTRO', 0, 0);
+    ctx.restore();
+  }
+
   function drawOrganicMarkerTag(ctx, W, H, inkColor, seed) {
     var rnd = mulberry32(seed);
     var scale = W / 600;
@@ -14675,7 +14687,7 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
     ctx.fillText(STUDIO_SUB_LINE, padX, H * 0.844);
 
     drawElAstroStamp(ctx, padX + 21 * scale, H * 0.916, scale * 0.96, inkMain, 909 + presetId.length * 13);
-    drawOrganicMarkerTag(ctx, W, H, inkTag, 777 + presetId.length * 19);
+    drawGluzSignature(ctx, W, H, inkTag);
   }
 
   function applyPanStyles(st) {
@@ -14786,15 +14798,14 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
       renderMixedMediaFrame(ectx, 1200, 1500, p.id, srcImg, st.panX, st.panY);
 
       var a = document.createElement('a');
-      a.download = 'ZCA_x_RABBY_EL_ASTRO_' + p.code + '_' + k.toUpperCase() + '.jpg';
+      a.download = 'G-LUZ_x_RABBY_EL_ASTRO_' + p.code + '_' + k.toUpperCase() + '.jpg';
       a.href = expCanvas.toDataURL('image/jpeg', 0.96);
       document.body.appendChild(a);
       a.click();
       a.remove();
     };
     srcImg.onerror = function () {
-      var bRaw = document.getElementById('btn-download-selected-post');
-      if (bRaw) bRaw.click();
+      if (!(window.__gluzRawCurrent && window.__gluzRawCurrent())) { var bRaw = document.getElementById('btn-download-selected-post'); if (bRaw) bRaw.click(); }
     };
     srcImg.src = imgEl.currentSrc || imgEl.src;
   }, true);
@@ -15394,7 +15405,7 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
 
     let favCount = 0;
     let totalPhotos = 16;
-    let currentPhotoName = 'ZCA_02.JPG';
+    let currentPhotoName = 'G-LUZ_02.JPG';
     try {
       if (window.__zcaRing && Array.isArray(window.__zcaRing.manifest) && window.__zcaRing.manifest.length) {
         totalPhotos = window.__zcaRing.manifest.length;
@@ -15410,7 +15421,7 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
     } catch (_) {}
 
     const bodyTxt = document.body.innerText || '';
-    const mPhoto = bodyTxt.match(/ZCA_\d+\.(?:JPG|JPEG|PNG)/i);
+    const mPhoto = bodyTxt.match(/(?:G-LUZ|ZCA)_\d+\.(?:JPG|JPEG|PNG)/i);
     if (mPhoto) currentPhotoName = mPhoto[0].toUpperCase();
 
     const now = new Date();
@@ -15423,22 +15434,70 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
     return { visits, favCount, totalPhotos, currentPhotoName, hour, hhmm, minsOpen, roomName, renderName, ink: state.ink };
   }
 
+  // Lectura/escritura local de cookies del gato (CatCookies vive en otro bloque y no es global)
+  const readCk = (name) => {
+    try {
+      const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+      if (m) return decodeURIComponent(m[1]);
+      return localStorage.getItem('__cookie_' + name);
+    } catch (_) { return null; }
+  };
+  const writeCk = (name, val) => {
+    try { localStorage.setItem('__cookie_' + name, String(val)); } catch (_) {}
+  };
+
   function buildAcidPersonalizedTip() {
     const c = readSessionCache();
-    return [
-      `¿Las ${c.hhmm} y tú sintonizando fotos en una tele cuadrada de 2002? Tu horario de sueño está igual de comprimido que el modo PS1.`,
-      `Llevas ${c.visits} visitas aquí adentro. A este paso vas a pedir que te pongan una cama al lado del árbol de Navidad.`,
-      c.favCount === 0
-        ? `Cero favoritas marcadas de ${c.totalPhotos}. Qué indecisión tan artística: te gustan todas pero no te casas con ninguna.`
-        : `${c.favCount} favoritas de ${c.totalPhotos}. Las demás ya saben que las dejaste en visto.`,
-      `Sigues mirando ${c.currentPhotoName} como si la foto te fuera a devolver el saludo. Pásale al siguiente canal, campeón.`,
-      `Tienes una lámpara de lava, un cigarro prendido que nunca se acaba y café frío en el escritorio. Todo un magnate de Vice City.`,
-      `Modo ${c.renderName} en cuarto ${c.roomName}. Pagar cámara de miles de pesos para ver las fotos como en PlayStation 1 es poesía pura.`,
-      `Si vuelves a picar la estrella del árbol te va a sonar el pandero en la cabeza antes de mandarte a Instagram.`,
-      `Llevas ${c.minsOpen} minuto${c.minsOpen === 1 ? '' : 's'} aquí y todavía no te decides. Tranquilo, yo cobro por hora de vigilancia.`,
-      `Dudo que seas el boss de este cuarto. El boss no se queda hipnotizado viendo una tele CRT de madrugada.`,
-      `¿Otra vez me picas? No soy botón de "Exportar Original", bájale dos rayitas a tu curiosidad.`
+    const S = window.__gluzCookieStats || {};
+    const num = (fn, fb) => { try { const v = typeof fn === 'function' ? fn() : fn; return Number.isFinite(v) ? v : fb; } catch (_) { return fb; } };
+    const days = num(S.getDays, 1);
+    const seen = num(S.getPhotosSeen, 1);
+    const pets = num(S.getCatPets, 0);
+    const rawDl = parseInt(readCk('zca_raw_downloads') || '0', 10) || 0;
+    const meows = parseInt(readCk('zca_cat_meows') || '0', 10) || 0;
+    const rain = parseInt(readCk('zca_rain_pulls') || '0', 10) || 0;
+    const remote = parseInt(readCk('zca_remote_presses') || '0', 10) || 0;
+    const hour = c.hour;
+    const late = hour >= 0 && hour < 5;
+    const pl = (n, one, many) => (n === 1 ? one : many);
+    const left = Math.max(0, c.totalPhotos - seen);
+
+    const pool = [
+      // --- Lo que el archivo sabe de ti (cookies) ---
+      `Llevas ${days} ${pl(days, 'día', 'días')} pasando por aquí. Ya eres de la familia o ya eres stalker, todavía no lo decido.`,
+      `Has visto ${seen} de ${c.totalPhotos} fotos. ${left > 0 ? `Te faltan ${left}, no te me rajes a medias.` : 'Completaste el archivo. Ahora sí, a chambear con tu propia cámara.'}`,
+      `${pets} ${pl(pets, 'caricia', 'caricias')} al gato. Si te da por acariciarme cuando estoy en pantalla, ya no es curiosidad, es vicio.`,
+      `${rawDl} ${pl(rawDl, 'descarga RAW', 'descargas RAW')} de originales. El Astro no regala la calidad, pero tú ya te llevaste buena parte del archivo. Respeto.`,
+      `${rain} ${pl(rain, 'jalón', 'jalones')} a la lluvia. ¿Vienes a ver fotos o a pelearte con el clima del cuarto?`,
+      `${meows} ${pl(meows, 'maullido', 'maullidos')} y yo aquí sin cobrar. Así es esto de ser artista independiente, nadie te paga por hacer ruido.`,
+      `${remote} ${pl(remote, 'vez', 'veces')} que tocaste el control. No es control de Netflix, bájale.`,
+      `${c.favCount === 0 ? `Cero favoritas de ${c.totalPhotos}. Te gusta todo pero no te comprometes con nada. Clásico.` : `${c.favCount} favoritas de ${c.totalPhotos}. Las demás ya saben que las dejaste en visto.`}`,
+      `Llevas ${c.minsOpen} ${pl(c.minsOpen, 'minuto', 'minutos')} aquí y el único que ha avanzado en la vida es el reloj. Pásale al siguiente canal.`,
+      `Modo ${c.renderName} en cuarto ${c.roomName}. Ver fotos en PS1 es poesía o plan de borracho, tú decides.`,
+
+      // --- Escena mexicana / G-luz / El Astro / Rabby ---
+      `G-luz es arte independiente, hecho en México y sin permiso de nadie. Tú solo pasas a ver, sin cover. Respeto de barrio.`,
+      `Rabby saca las fotos, El Astro arma el laboratorio y tú aquí de crítico con el dedo en el canal. Chambea también, flojo.`,
+      `Escena mexicana: el que no se avienta, no entra. Ya estás adentro, así que ya no tienes excusa para no compartirlo.`,
+      `Si lo que ves te gusta, compártelo. La escena vive del boca a boca. Ahí está el botón, no es decoración.`,
+      `Independiente significa que no hay disquera que te diga cuándo sonar. Tampoco hay gato que te pida perdón.`,
+      `El BTS del gordo no es de dominio público. Si lo quieres, pídelo bonito; a la mala, el archivo se cierra.`,
+      `Esto no es Spotify, es un cuarto oscuro. Aquí la música se escucha a la antigua y se paga con atención.`,
+      `Una foto de Rabby vale más que tu último story. No es ofensa, es estadística.`,
+      `G-luz, El Astro, Rabby. Tres nombres, un gato que dice la neta. Tú decides si lo escuchas o te sigues haciendo el interesante.`,
+
+      // --- Tarjetas de siempre ---
+      `¿Otra vez me picas? No soy botón de Exportar Original, bájale dos rayitas a tu curiosidad.`,
+      `Son las ${c.hhmm} y sigues en el archivo. ${late ? 'Ni los DJs de madrugada en CDMX se quedan tanto a estas horas.' : 'Ni el sueño te ganó hoy, qué disciplina.'}`,
+      `Tienes cara de quien va a descargar todo y solo ver una. Relájate, el archivo no se va a ningún lado.`,
+      `Te quedas viendo ${c.currentPhotoName} como si te fuera a devolver el saludo. Pásale al siguiente, campeón.`,
+      `El gato no pregunta si estás ocupado. Ya estás aquí, ya te hice el favor de juzgarte.`
     ];
+
+    // Sin repetir la última frase de esta sesión
+    const last = readCk('zca_seen_tips');
+    const filtered = pool.filter((t) => t !== last);
+    return filtered.length ? filtered : pool;
   }
 
   const CAT_SVG = `
@@ -15486,6 +15545,7 @@ body.zca-modal-lock:not(.zca-pov-aim-mode) canvas {
     let i;
     do { i = Math.floor(Math.random() * tips.length); } while (i === lastIdx && tips.length > 1);
     lastIdx = i;
+    writeCk('zca_seen_tips', tips[i]);
     return tips[i];
   };
   cat.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -17659,7 +17719,7 @@ html body [role="button"] {
     const pool = buildSoulReadingLines();
     let seen = [];
     try {
-      seen = JSON.parse(CatCookies.get('zca_seen_tips') || '[]');
+      seen = JSON.parse(readCk('zca_seen_tips') || '[]');
       if (!Array.isArray(seen)) seen = [];
     } catch (_) {
       seen = [];
@@ -19704,33 +19764,80 @@ import * as THREE from 'three';
     incCatPets: () => {}
   };
   let lastTipIdx = -1;
+  let lastTipText = '';
   let catAutoHideTimer = null;
 
+  // ---- Banco de consejos del gato (humor ácido, contexto G-luz / Rabby / El Astro) ----
+  const ckLocal = (name) => {
+    try {
+      const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+      if (m) return decodeURIComponent(m[1]);
+      return localStorage.getItem('__cookie_' + name);
+    } catch (_) { return null; }
+  };
+  const cntLocal = (name) => parseInt(ckLocal(name) || '0', 10) || 0;
+  const pl = (n, one, many) => (n === 1 ? one : many);
+  const safeNum = (fn, fb) => { try { const v = typeof fn === 'function' ? fn() : fn; return Number.isFinite(v) ? v : fb; } catch (_) { return fb; } };
+
   function buildCookieTip() {
-    const days = stats.getDays();
-    const hours = stats.getHours();
-    const visits = stats.getVisits();
-    const photos = stats.getPhotosSeen();
-    const pets = stats.getCatPets();
-    const mins = stats.getSessionMinutes();
+    const d = safeNum(stats.getDays, 1);
+    const h = safeNum(stats.getHours, 1);
+    const v = safeNum(stats.getVisits, 1);
+    const p = safeNum(stats.getPhotosSeen, 1);
+    const pet = safeNum(stats.getCatPets, 0);
+    const m = safeNum(stats.getSessionMinutes, 1);
+    const raw = cntLocal('zca_raw_downloads');
+    const meow = cntLocal('zca_cat_meows');
+    const rain = cntLocal('zca_rain_pulls');
+    const remote = cntLocal('zca_remote_presses');
+    const clock = new Date().getHours();
+    const total = (window.__zcaRing && Array.isArray(window.__zcaRing.manifest)) ? window.__zcaRing.manifest.length : 16;
+    const left = Math.max(0, total - p);
+    const hh = String(clock).padStart(2, '0');
 
-    const dayLabel = days === 1
-      ? (hours <= 1 ? 'tu primer día en el estudio' : `tu primer día (${hours} h desde tu entrada)`)
-      : `${days} días desde tu primera visita`;
+    const bank = [
+      [d >= 1, `${d} ${pl(d, 'día', 'días')} viniendo aquí. Ya no eres visita, ya eres inquilino sin renta.`],
+      [v >= 1, `${v} ${pl(v, 'visita', 'visitas')} y todavía no me invitas ni un café. Así es el amor no correspondido, bro.`],
+      [left > 0, `Te faltan ${left} fotos. Mañana las ves, lo sé, igual que todos tus "ahorita lo veo" de la vida.`],
+      [left === 0, `Ya viste las ${total}. Eres de los que ven todo y luego juran que no vieron nada. Respeto.`],
+      [raw > 0, `${raw} ${pl(raw, 'RAW descargado', 'RAW descargados')} y ni un gracias en la tele. Así es esto, nadie le trae detalles al gato.`],
+      [raw === 0, `Cero RAW. Eres de los que miran la vitrina del Palacio de Hierro y nunca sacan la cartera. Ya lo sé.`],
+      [pet > 0, `${pet} ${pl(pet, 'caricia', 'caricias')} al gato. Ni tu WhatsApp te contesta tan rápido como yo te hago caso.`],
+      [m >= 3, `${m} ${pl(m, 'minuto', 'minutos')} aquí y todavía no decides nada. Es el "¿qué quieres de comer?" pero en versión digital.`],
+      [clock >= 0 && clock < 5, `Son las ${hh}:00 y estás viendo fotos de Rabby. Ni el WiFi de tu casa está tan despierto como tú.`],
+      [clock >= 5 && clock < 12, `Buenos días. ¿Ya tomaste café o solo abriste el cuarto pa' no levantarte de la cama?`],
+      [clock >= 22, `Ya es noche de cuarto oscuro. Bájale al volumen, que el vecino también tiene derecho a dormir.`],
+      [rain > 0, `${rain} ${pl(rain, 'jalón', 'jalones')} a la lluvia. Ya se te hizo costumbre mandar tormentas, eh.`],
+      [meow > 0, `${meow} ${pl(meow, 'maullido', 'maullidos')} y ni un like. Así es esto de hacer ruido en internet, bro.`],
+      [remote > 0, `${remote} ${pl(remote, 'toque', 'toques')} al control. Ya te sabes el botón de memoria, ¿no? Eso no es normal, tú dime.`],
 
-    const tips = [
-      `Miau… llevas ${dayLabel} y ${visits} ${visits === 1 ? 'visita' : 'visitas'} registradas. Toca el monitor arriba para alternar gráficos PS1 / VC / HD.`,
-      `Dato de sesión: ya viste ${photos} ${photos === 1 ? 'toma' : 'tomas'} de G-luz. Haz doble toque sobre mí en 3D o sobre la TV para acercarte.`,
-      `Cuarto oscuro: desliza el control de ventana para cambiar la luz exterior y la lluvia.`,
-      `Llevamos ${mins} ${mins === 1 ? 'minuto' : 'minutos'} aquí (${dayLabel}). Toca VIDEO para proyectar la sesión de G-luz en la TV.`,
-      `Me has acariciado ${pets} ${pets === 1 ? 'vez' : 'veces'}. Abre ÍNDICE [ESC] o la cámara G-LUZ-OS para encuadrar y guardar tomas.`,
-      `Mira el tablero de fotos sobre la TV: se va llenando con las tomas reales de la sesión de G-luz.`
-    ];
+      [true, `Ya escuchaste RAMÉ tres veces y no lo has mencionado en el grupo. Muy tranquilo, muy tú.`],
+      [true, `INTENCIONES, 5 MIN, HENNESY. Ya tienes tu top 3 y yo sé cuál repites a las 2 am.`],
+      [true, `G-luz mezcla cosas que no deberían combinar y suena perfecto. Igual que tu café con leche de avena y tu playlist de llorar.`],
+      [true, `El Astro es laboratorio visual en Puebla. Tú eres laboratorio de pestañas abiertas, y hay tres que no has leído en semanas.`],
+      [true, `Rabby saca retratos y tú sacas excusas pa' no mandar el DM. Tranquilo, la pena también es arte.`],
+      [true, `Las películas pequeñas de Rabby están en YouTube. Tienes cinco pestañas abiertas y ninguna es el video. Te conozco, bro.`],
+      [true, `Ojo Que Te Rojo tiene su colectivo, y tú tienes un gato que te habla. Ni tu grupo de amigos da tanta plática.`],
+      [true, `Tu historial tiene más pestañas que tu horario de sueño. Ni el gato lo entiende y eso que es experto.`],
+      [true, `Ya viste este cuarto dos veces. El gato se aburre de tanto que vuelves. Ya eres cliente frecuente, ni te cobran.`],
+      [true, `Yo no te pido que compartas. Tu grupo de amigos ya tiene memes de peor calidad, así que ya sabes el nivel.`],
+      [true, `Dime qué rola sonó en tu cabeza hoy y te digo qué tan triste estás. Estoy aquí para diagnosticarte con cariño.`],
+      [true, `Llegaste buscando a G-luz y te quedaste con el gato. Eso se llama tracklist fallido, cuate.`],
+      [true, `Escena mexicana: cada quien con su cuarto, su rola y su DM sin contestar. Tú estás en la fila del medio, ni modo.`],
+      [true, `Independiente quiere decir que nadie te pone horario. Igual te quedas hasta tarde. Tu mamá ya lo sabe, eh.`],
+      [true, `Lo que no compartes se muere en tus notas del celular. Ya no seas dramático y dale enviar.`],
+      [true, `Ya no cuento tus visitas, eres parte del mobiliario. Igual que la lámpara de lava y el cigarro de mentira.`],
+      [true, `Pa' el que aguanta, esto es un cuarto oscuro. Pa' el que no aguanta, hay YouTube y nadie te juzga. Cada quien su rollo.`],
+      [true, `Te pregunto la hora y me contestas "la de mi cuarto". Esa energía te la respeto, neta.`],
+      [true, `¿Otra vez me picas? Mi trabajo es hablar, no ser el botón de Exportar Original. Ponte una meta, bro.`],
+      [true, `Tienes cara de fan que va a descargar todo y solo ver una. Relájate, el archivo no se va a ningún lado.`],
+      [true, `El BTS no te lo doy. Si quieres chisme, mejor dime cuántas veces más vas a abrir esta página hoy.`]
+    ].filter((x) => x[0]).map((x) => x[1]);
 
-    let idx = Math.floor(Math.random() * tips.length);
-    if (idx === lastTipIdx) idx = (idx + 1) % tips.length;
-    lastTipIdx = idx;
-    return tips[idx];
+    let pick;
+    do { pick = bank[Math.floor(Math.random() * bank.length)]; } while (pick === lastTipText && bank.length > 1);
+    lastTipText = pick;
+    return pick;
   }
 
   function closeCatCard() {
@@ -19755,6 +19862,65 @@ import * as THREE from 'three';
     const bodyEl = bub.querySelector('.gluz-cat-card-body');
     if (bodyEl) bodyEl.textContent = msg;
 
+    // Compartir: mensaje con el repo; nativo si se puede, si no copia; y WhatsApp con el texto ya armado
+    const REPO = 'https://github.com/elrabby/cuarto-oscuro-by-el-astro';
+    const shareMsg = 'Cuarto Oscuro by El Astro tiene un gato que habla y me dijo: "' + msg + '" jajaja ' + REPO;
+    const shareWrap = document.createElement('div');
+    shareWrap.style.cssText = 'margin-top:8px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;';
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'gluz-lp-btn-ghost';
+    shareBtn.style.cssText = 'padding:4px 10px;font-size:10px;';
+    shareBtn.textContent = '↗ COMPARTIR';
+    shareBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearTimeout(catAutoHideTimer);
+      const done = (label) => {
+        shareBtn.textContent = label;
+        setTimeout(() => { shareBtn.textContent = '↗ COMPARTIR'; }, 1600);
+      };
+      let nativeOk = false;
+      try { nativeOk = !!navigator.share && location.protocol !== 'file:'; } catch (_) {}
+      if (nativeOk) {
+        try {
+          navigator.share({ title: 'Cuarto Oscuro by El Astro', text: shareMsg }).catch((err) => {
+            if (err && err.name !== 'AbortError') copyShare();
+          });
+        } catch (_) { copyShare(); }
+      } else {
+        copyShare();
+      }
+      function copyShare() {
+        const legacy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = shareMsg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+          ta.remove(); return ok;
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(shareMsg).then(() => done('✓ COPIADO'), () => done(legacy() ? '✓ COPIADO' : 'NO SE PUDO'));
+        } else {
+          done(legacy() ? '✓ COPIADO' : 'NO SE PUDO');
+        }
+      }
+    });
+
+    const waBtn = document.createElement('a');
+    waBtn.className = 'gluz-lp-btn-ghost';
+    waBtn.style.cssText = 'padding:4px 10px;font-size:10px;text-decoration:none;';
+    waBtn.textContent = 'WHATSAPP';
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareMsg);
+    waBtn.addEventListener('click', () => { clearTimeout(catAutoHideTimer); });
+
+    shareWrap.appendChild(shareBtn);
+    shareWrap.appendChild(waBtn);
+    bodyEl && bodyEl.parentNode.appendChild(shareWrap);
+
     const closeBtn = bub.querySelector('.gluz-cat-card-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', (e) => {
@@ -19772,7 +19938,7 @@ import * as THREE from 'three';
     clearTimeout(catAutoHideTimer);
     catAutoHideTimer = setTimeout(() => {
       closeCatCard();
-    }, 9500);
+    }, 20000);
   }
 
   function speakCatTip(customText) {
@@ -22223,9 +22389,55 @@ import * as THREE from 'three';
   }
 })();
 </script>
+<script id="gluz-raw-current-v1">
+(() => {
+  // Descarga la foto que el carrusel está mostrando (no la seleccionada en el teléfono), en calidad original
+  window.__gluzRawCurrent = function () {
+    const ring = window.__zcaRing;
+    const ov = document.getElementById('zca-carrusel');
+    const img = ov && ov.querySelector('img');
+    const src = img ? img.getAttribute('src') : null;
+    const list = ring && Array.isArray(ring.manifest) ? ring.manifest : [];
+    if (!src || typeof ring.downloadOriginal !== 'function') return false;
+    for (let k = 0; k < list.length; k++) {
+      if (list[k].thumbUrl === src) {
+        ring.downloadOriginal(typeof list[k].index === 'number' ? list[k].index : k);
+        return true;
+      }
+    }
+    return false;
+  };
+})();
+</script>
+<style id="gluz-v17-cat-bubble-fix">
+  #zc33-bub {
+    max-width: min(300px, calc(100vw - 24px)) !important;
+    box-sizing: border-box !important;
+    padding-right: 30px !important;
+  }
+  #zc33-bub .zc33-bub-close {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    top: 6px !important;
+    right: 8px !important;
+    color: #ffffff !important;
+    z-index: 2 !important;
+  }
+  /* Gana a la regla de móvil "html body #zc33-bub { left: 50% }" por especificidad y orden */
+  @media (max-width: 640px) {
+    html body #zc33-bub,
+    html body #zc33-bub.on {
+      left: auto !important;
+      right: 10px !important;
+      width: min(300px, calc(100vw - 20px)) !important;
+      max-width: calc(100vw - 20px) !important;
+    }
+  }
+</style>
 </body>
 </html>
-
 
 
 
